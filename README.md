@@ -54,6 +54,7 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
 1. Tags the version and creates a GitHub release.
 2. Signs the Firefox build on AMO through the unlisted channel (`pnpm sign:firefox`).
 3. Attaches the signed `.xpi`, the Chrome zip, and `updates.json` to the release. Installed Firefox copies poll the latest release's `updates.json`, so they update once it's attached.
+4. Submits the Chrome zip to the Chrome Web Store (`scripts/publish-chrome.mjs`). It's published once Google's review passes, and installed copies update on their own.
 
 Signing waits up to 60 minutes for AMO to approve the upload. If it takes longer, or publishing fails for another reason, re-publish that release once it's fixed:
 
@@ -61,11 +62,22 @@ Signing waits up to 60 minutes for AMO to approve the upload. If it takes longer
 gh workflow run release.yml -f tag=v0.1.0
 ```
 
-This rebuilds the tag, skips the upload if AMO already has that version, waits for the signed file, and replaces any assets already attached to the release.
+This rebuilds the tag, skips the upload if AMO already has that version, waits for the signed file, and replaces any assets already attached to the release. It also skips the Chrome Web Store upload if that version is already submitted.
+
+The Chrome Web Store step stops, without uploading, while an earlier version is still in review, because a new upload could replace that submission. Re-publish the release once the review finishes.
 
 ### One-time setup
 
 - **AMO API key:** generate one at addons.mozilla.org under **Tools → Manage API Keys**, and store it as the repository secrets `WEB_EXT_API_KEY` (JWT issuer) and `WEB_EXT_API_SECRET` (JWT secret). For local signing, keep them in the macOS Keychain as `amo-jwt-issuer` and `amo-jwt-secret`, or export the same environment variables.
+- **Chrome Web Store API:** the first version has to be uploaded by hand in the [developer dashboard](https://chrome.google.com/webstore/devconsole); the API can't create items. Then, signed in as the account that owns the item (it needs 2-Step Verification):
+  1. In [Google Cloud Console](https://console.cloud.google.com/), create a project and enable the **Chrome Web Store API**.
+  2. Configure the **OAuth consent screen** as **External**, and add your account under **Test users**.
+  3. Create an **OAuth client ID** of type **Web application**, with `https://developers.google.com/oauthplayground` as an authorized redirect URI.
+  4. In the [OAuth 2.0 Playground](https://developers.google.com/oauthplayground), open the settings, choose **Use your own OAuth credentials**, and enter the client ID and secret. Authorize the scope `https://www.googleapis.com/auth/chromewebstore`, then choose **Exchange authorization code for tokens** to get a refresh token.
+  5. Store these as repository secrets: `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN`, `CWS_PUBLISHER_ID` (dashboard: **Publisher → Settings**), and `CWS_EXTENSION_ID` (the item's **Package** tab).
+
+  Check them with `node scripts/publish-chrome.mjs status` (with the same names exported), which only reads. Until the secrets are set, releases skip the store.
+
 - **`RELEASE_PLEASE_TOKEN`:** a fine-grained personal access token for this repository with **Contents** and **Pull requests** set to read and write. Release PRs opened with the default token don't trigger CI, and `main` requires CI to pass.
 
 The Firefox add-on ID (`surfheader@jimmymultani.com`) is tied to the AMO account on first signing. Never change it.

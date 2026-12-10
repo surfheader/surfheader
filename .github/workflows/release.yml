@@ -2,11 +2,12 @@ name: Release
 
 # release-please keeps a release PR open from Conventional Commits on `main`. Merging it tags the
 # version and creates a GitHub release; the publish job then signs the Firefox build through AMO's
-# unlisted channel and attaches it to the release with the Chrome zip and Firefox's updates.json.
+# unlisted channel and attaches it to the release with the Chrome zip and Firefox's updates.json,
+# then submits the Chrome zip to the Chrome Web Store.
 #
 # If publishing fails partway (e.g. AMO takes longer than the approval wait), run this workflow
-# manually with the release tag. It builds that tag, resumes signing without re-uploading, and
-# replaces any assets already attached.
+# manually with the release tag. It builds that tag, resumes signing without re-uploading,
+# replaces any assets already attached, and skips the store upload if that version was submitted.
 
 on:
   push:
@@ -94,3 +95,16 @@ jobs:
           node .release-tools/scripts/updates-json.mjs .output/firefox-mv3/manifest.json "$xpi" \
             "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$xpi" updates.json
           gh release upload "$TAG" "$xpi" .output/surfheader-*-chrome.zip updates.json --clobber
+
+      # After the release assets, so a store problem can't hold up the GitHub release. Skips with a
+      # notice until the CWS_* secrets are set; re-running a release skips a version already submitted.
+      - name: Submit to the Chrome Web Store
+        env:
+          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+        run: |
+          node .release-tools/scripts/publish-chrome.mjs publish \
+            .output/surfheader-*-chrome.zip "${TAG#v}"
