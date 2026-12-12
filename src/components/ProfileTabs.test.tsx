@@ -275,6 +275,25 @@ describe('ProfileTabs: filters', () => {
     expect(screen.getByRole('tab', { name: /Filters/ }).textContent).not.toMatch(/\d/);
   });
 
+  it('limits the profile to chosen request methods', async () => {
+    const user = setup();
+    await openFilters(user);
+    const methods = screen.getByRole('region', { name: 'Request methods' });
+    expect(within(methods).getByText(/Applies to every request method/)).toBeTruthy();
+
+    await user.click(within(methods).getByRole('button', { name: 'POST' }));
+    expect(within(methods).getByRole('button', { name: 'POST' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    expect(
+      within(methods).getByText(/Only applies to requests with the selected methods/),
+    ).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /Filters/ }).textContent).toContain('1');
+
+    await user.click(within(methods).getByRole('button', { name: 'Clear' }));
+    expect(screen.getByRole('tab', { name: /Filters/ }).textContent).not.toMatch(/\d/);
+  });
+
   it('limits the profile to this tab and other open tabs', async () => {
     const user = setup();
     await openFilters(user);

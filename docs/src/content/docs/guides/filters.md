@@ -1,6 +1,6 @@
 ---
 title: Filters
-description: Limit a profile to certain URLs, request types, tabs, or a time window.
+description: Limit a profile to certain URLs, request types, request methods, tabs, or a time window.
 sidebar:
   order: 5
 ---
@@ -42,17 +42,27 @@ Choose **+ Add exclude regex** to skip URLs that match a regular expression, suc
 Because of how browsers apply rules, a URL that matches an exclude skips this profile **and every lower-priority profile**. Always-on profiles rank below the selected one, so an exclude in the selected profile also stops always-on profiles for that URL.
 :::
 
-Excludes only apply within the profile's request types and tabs.
+Excludes only apply within the profile's request types, request methods, and tabs.
 
 Redirects follow every filter except include patterns. See [Redirects and filters](/surfheader/guides/redirects/#redirects-and-filters).
 
 ## Request types
 
-![Request types with Pages and Fetch/XHR selected, and the profile limited to one tab](../../../assets/screenshots/filters-types-tabs.png)
+![Request types with Pages and Fetch/XHR selected, and request methods with none selected](../../../assets/screenshots/filters-types-methods.png)
 
 Choose request types to limit the profile to them, such as **Pages** for top-level page loads or **Fetch/XHR** for API calls. With none chosen, the profile applies to every type. Choose **Clear** to go back to every type.
 
 The available types are **Pages**, **Frames**, **Fetch/XHR**, **Scripts**, **Stylesheets**, **Images**, **Fonts**, **Media**, **WebSockets**, **Plugins**, **Pings**, **CSP reports**, and **Other**.
+
+## Request methods
+
+Choose request methods to limit the profile to them, such as **POST** and **PUT** to only change requests that send data. With none chosen, the profile applies to every method. Choose **Clear** to go back to every method.
+
+The available methods are **GET**, **POST**, **PUT**, **PATCH**, **DELETE**, **HEAD**, and **OPTIONS**.
+
+:::note
+A browser sends an **OPTIONS** preflight before some cross-origin requests. If you limit a profile to **PUT**, its headers don't reach that preflight. Add **OPTIONS** too if the server needs them there.
+:::
 
 ## Tabs
 
@@ -70,7 +80,7 @@ With **Tabs** on and no tabs in the list, the profile doesn't apply anywhere. Tu
 
 ## Time limit
 
-![Time limit turned on, with presets and a date and time picker](../../../assets/screenshots/filters-tabs-time.png)
+![The profile limited to one tab, and time limit turned on, with presets and a date and time picker](../../../assets/screenshots/filters-tabs-time.png)
 
 Turn on **Time limit** to switch the profile off automatically. It starts at one hour. Choose a preset (**15 min**, **1 hour**, **4 hours**, or **8 hours**) to count from now, or pick an exact date and time.
 

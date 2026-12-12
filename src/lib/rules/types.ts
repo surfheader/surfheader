@@ -4,9 +4,10 @@
  * enums) so the compiler stays a pure, browser-free module.
  */
 
+import type { RequestMethod } from '../profiles/requestMethods';
 import type { ResourceType } from '../profiles/resourceTypes';
 
-export type { ResourceType };
+export type { RequestMethod, ResourceType };
 
 export type HeaderOperation = 'set' | 'append' | 'remove';
 
@@ -29,6 +30,8 @@ export interface DnrRule {
     | { type: 'allow' };
   condition: {
     resourceTypes: ResourceType[];
+    /** Only requests with these methods; omitted means every method. */
+    requestMethods?: RequestMethod[];
     /** Wildcard pattern matched anywhere in the URL. */
     urlFilter?: string;
     /** RE2 regular expression matched against the URL. */

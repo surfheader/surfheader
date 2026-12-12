@@ -6,6 +6,7 @@ import {
   createRedirectRule,
   createUrlFilter,
 } from '../profiles/factories';
+import { toRequestMethod, type RequestMethod } from '../profiles/requestMethods';
 import { isResourceType, type ResourceType } from '../profiles/resourceTypes';
 import type { CookieRule, HeaderRule, Profile, RedirectRule, UrlFilter } from '../profiles/types';
 import { CSP } from '../rules/presets';
@@ -92,6 +93,11 @@ function convertProfile(raw: JsonRecord, index: number, warnings: string[]): Pro
     ],
     redirects: convertRedirects(asRecords(raw.urlReplacements), note),
     resourceTypes: convertResourceTypes(asRecords(raw.resourceFilters), note),
+    requestMethods: convertMethods(
+      asRecords(raw.urlFilters),
+      asRecords(raw.excludeUrlFilters),
+      note,
+    ),
     tabIds: convertTabFilters(asRecords(raw.tabFilters), note),
     activeUntil: convertTimeFilters(asRecords(raw.timeFilters)),
   });
@@ -213,15 +219,46 @@ function isAppendMode(value: unknown): boolean {
   return value === true || value === 'true' || value === 'append' || value === 'comma';
 }
 
-function warnAboutMethods(filters: JsonRecord[], note: (message: string) => void) {
-  if (filters.some((f) => Array.isArray(f.methods) && f.methods.length > 0)) {
-    note('dropped request-method restrictions on URL filters (not supported yet)');
+const methodsOf = (filter: JsonRecord) => asStrings(filter.methods);
+
+/**
+ * Legacy include filters could each list methods; SurfHeader limits the whole
+ * profile instead. When every enabled include filter lists methods, the profile
+ * gets all of them. Methods on exclude filters can't be kept.
+ */
+function convertMethods(
+  includes: JsonRecord[],
+  excludes: JsonRecord[],
+  note: (message: string) => void,
+): RequestMethod[] {
+  if (excludes.some((f) => methodsOf(f).length > 0)) {
+    note('dropped request methods on exclude filters (not supported)');
   }
+
+  const enabled = includes.filter((f) => asBoolean(f.enabled, true));
+  const listed = enabled.filter((f) => methodsOf(f).length > 0);
+  if (listed.length === 0) return [];
+  if (listed.length < enabled.length) {
+    note('dropped request methods on URL filters, since other filters match every method');
+    return [];
+  }
+
+  const methods = new Set<RequestMethod>();
+  const unknown = new Set<string>();
+  for (const value of listed.flatMap(methodsOf)) {
+    const method = toRequestMethod(value);
+    if (method) methods.add(method);
+    else unknown.add(value);
+  }
+  if (unknown.size > 0) note(`skipped unsupported request methods: ${[...unknown].join(', ')}`);
+  if (new Set(listed.map((f) => methodsOf(f).sort().join())).size > 1) {
+    note('request methods from URL filters now apply to the whole profile');
+  }
+  return [...methods];
 }
 
 /** Legacy include regexes become wildcard patterns where they translate safely. */
 function convertIncludes(filters: JsonRecord[], note: (message: string) => void): UrlFilter[] {
-  warnAboutMethods(filters, note);
   const converted: UrlFilter[] = [];
   let matchesAll = false;
 
@@ -248,7 +285,6 @@ function convertIncludes(filters: JsonRecord[], note: (message: string) => void)
 
 /** Legacy exclude regexes stay regexes, but now also skip lower-priority profiles. */
 function convertExcludes(filters: JsonRecord[], note: (message: string) => void): UrlFilter[] {
-  warnAboutMethods(filters, note);
   const converted: UrlFilter[] = [];
 
   for (const filter of filters) {

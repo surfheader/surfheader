@@ -1,20 +1,32 @@
-import { RESOURCE_TYPES, type ResourceType } from '@/lib/profiles/resourceTypes';
-
-export interface ResourceTypeFilterProps {
-  /** The chosen types; empty means every type. */
-  value: ResourceType[];
-  onChange: (value: ResourceType[]) => void;
+export interface ChipFilterProps<T extends string> {
+  /** Section heading, also its accessible name. */
+  title: string;
+  options: { value: T; label: string }[];
+  /** The chosen values; empty means no limit. */
+  value: T[];
+  onChange: (value: T[]) => void;
+  /** Shown when nothing is chosen. */
+  allHint: string;
+  /** Shown when some values are chosen. */
+  someHint: string;
 }
 
-/** Toggle chips that limit a profile to certain request types. */
-export default function ResourceTypeFilter({ value, onChange }: ResourceTypeFilterProps) {
-  const toggle = (type: ResourceType) =>
-    onChange(value.includes(type) ? value.filter((t) => t !== type) : [...value, type]);
+/** Toggle chips that limit a profile to some of a set of values, e.g. request types. */
+export default function ChipFilter<T extends string>({
+  title,
+  options,
+  value,
+  onChange,
+  allHint,
+  someHint,
+}: ChipFilterProps<T>) {
+  const toggle = (option: T) =>
+    onChange(value.includes(option) ? value.filter((v) => v !== option) : [...value, option]);
 
   return (
-    <section aria-label="Request types" className="space-y-1.5">
+    <section aria-label={title} className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-200">Request types</h3>
+        <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-200">{title}</h3>
         {value.length > 0 && (
           <button
             type="button"
@@ -26,19 +38,17 @@ export default function ResourceTypeFilter({ value, onChange }: ResourceTypeFilt
         )}
       </div>
       <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-        {value.length === 0
-          ? 'Applies to every type of request. Pick types to limit it.'
-          : 'Only applies to the selected types of request.'}
+        {value.length === 0 ? allHint : someHint}
       </p>
       <div className="flex flex-wrap gap-1.5">
-        {RESOURCE_TYPES.map(({ value: type, label }) => {
-          const pressed = value.includes(type);
+        {options.map(({ value: option, label }) => {
+          const pressed = value.includes(option);
           return (
             <button
-              key={type}
+              key={option}
               type="button"
               aria-pressed={pressed}
-              onClick={() => toggle(type)}
+              onClick={() => toggle(option)}
               className={`rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-sky-500 ${
                 pressed
                   ? 'border-sky-500 bg-sky-500 text-white dark:border-sky-400 dark:bg-sky-500/80'

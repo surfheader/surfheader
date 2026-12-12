@@ -17,15 +17,15 @@ Reloading resets the demo data. Transitions are turned off so screenshots show f
 
 Capture the `#root` element (the popup is 640 × 520) at 2× and save it to `docs/src/assets/screenshots/`. The guides reference these filenames:
 
-| File                     | Shows                                          |
-| ------------------------ | ---------------------------------------------- |
-| `request-headers.png`    | Default view                                   |
-| `response-headers.png`   | **Response** tab                               |
-| `cookies.png`            | **Cookies** tab                                |
-| `redirects.png`          | **Redirects** tab                              |
-| `filters-urls.png`       | **Filters** tab, top                           |
-| `filters-types-tabs.png` | **Filters** tab, scrolled to **Request types** |
-| `filters-tabs-time.png`  | **Filters** tab, scrolled to the bottom        |
-| `settings.png`           | **Settings**                                   |
-| `site-access.png`        | `?access=missing`                              |
-| `sync.png`               | `?sync=on`, **Settings**, top                  |
+| File                        | Shows                                          |
+| --------------------------- | ---------------------------------------------- |
+| `request-headers.png`       | Default view                                   |
+| `response-headers.png`      | **Response** tab                               |
+| `cookies.png`               | **Cookies** tab                                |
+| `redirects.png`             | **Redirects** tab                              |
+| `filters-urls.png`          | **Filters** tab, top                           |
+| `filters-types-methods.png` | **Filters** tab, scrolled to **Request types** |
+| `filters-tabs-time.png`     | **Filters** tab, scrolled to the bottom        |
+| `settings.png`              | **Settings**                                   |
+| `site-access.png`           | `?access=missing`                              |
+| `sync.png`                  | `?sync=on`, **Settings**, top                  |

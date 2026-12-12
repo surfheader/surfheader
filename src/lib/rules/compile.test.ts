@@ -207,6 +207,27 @@ describe('compileRules with URL filters', () => {
   });
 });
 
+describe('compileRules with request methods', () => {
+  it('limits every rule, including excludes and redirects, to the chosen methods', () => {
+    const profile = profileWith(0, {
+      requestMethods: ['put', 'post'],
+      urlFilters: [createUrlFilter('exclude', { pattern: '/health$' })],
+      redirects: [createRedirectRule({ from: 'https://a.test/', to: 'https://b.test/' })],
+    });
+    const rules = compileRules(stateWith([profile]));
+
+    expect(rules).toHaveLength(3);
+    for (const rule of rules) {
+      expect(rule.condition.requestMethods).toEqual(['post', 'put']);
+    }
+  });
+
+  it('leaves methods out when none are chosen, so every method matches', () => {
+    const [rule] = compileRules(stateWith([profileWith(0, { requestMethods: [] })]));
+    expect(rule!.condition).not.toHaveProperty('requestMethods');
+  });
+});
+
 describe('compileRules with resource types', () => {
   it('limits every rule, including excludes, to the chosen types', () => {
     const profile = profileWith(0, {

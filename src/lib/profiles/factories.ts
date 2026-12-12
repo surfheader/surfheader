@@ -74,6 +74,7 @@ export function createProfile(existingCount: number, overrides: Partial<Profile>
     urlFilters: [],
     redirects: [],
     resourceTypes: [],
+    requestMethods: [],
     tabIds: null,
     activeUntil: null,
     ...overrides,
