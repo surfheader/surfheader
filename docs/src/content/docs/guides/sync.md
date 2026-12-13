@@ -41,7 +41,17 @@ These stay separate on each device:
 
 Browsers only give each extension a little sync storage: about 100 KB in total, and 8 KB for each profile. That's plenty for most profiles, but one with very long header values or many rows can go over. **Settings** names any profile that's too big to sync. It keeps working on this device, and syncs again once it's smaller.
 
-If you edit the same profile on two devices before they sync, neither change overwrites the other. **Settings** names the profile, and it doesn't sync until the conflict is settled.
+## Conflicts
+
+If you change the same profile on two devices before they sync, neither change overwrites the other. Instead SurfHeader asks which to keep, at the top of the popup:
+
+![A sync conflict for the Staging profile, with buttons to keep this browser's version or use the other device's](../../../assets/screenshots/sync-conflict.png)
+
+- If both devices edited the profile, choose **Keep this browser's** or **Use the other device's**.
+- If it was deleted on another device but changed here, choose **Keep it** or **Delete it**.
+- If it was deleted here but changed on another device, choose **Keep it deleted** or **Restore it**.
+
+Until you choose, the profile stays as it is on each device and doesn't sync. Changes to other profiles keep syncing as usual.
 
 ## Turn off sync
 

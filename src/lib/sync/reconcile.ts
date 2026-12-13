@@ -58,6 +58,8 @@ export type ConflictKind = 'edited' | 'deleted-here' | 'deleted-there';
 
 export interface SyncConflict {
   profileId: string;
+  /** The profile's name, from this device or (if deleted here) the other one. */
+  name: string;
   kind: ConflictKind;
 }
 
@@ -195,6 +197,8 @@ export function reconcile(
     } else {
       conflicts.push({
         profileId: id,
+        // A profile deleted here only has a name in the other device's version.
+        name: here?.name ?? (typeof there?.profile.name === 'string' ? there.profile.name : ''),
         kind: !here ? 'deleted-here' : !there ? 'deleted-there' : 'edited',
       });
       if (seen) record(id, seen, false);

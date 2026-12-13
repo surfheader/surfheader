@@ -228,7 +228,7 @@ describe('reconcile', () => {
     a.sync();
     const result = b.sync();
 
-    expect(b.conflicts).toEqual([{ profileId: id, kind: 'edited' }]);
+    expect(b.conflicts).toEqual([{ profileId: id, name: 'From B', kind: 'edited' }]);
     expect(b.names()).toEqual(['From B']);
     expect(result.set).not.toHaveProperty(profileKey(id));
     expect(b.sync().conflicts).toEqual(b.conflicts);
@@ -272,7 +272,7 @@ describe('reconcile', () => {
     keep.b.edit(id, { name: 'Edited' });
     keep.b.sync();
 
-    expect(keep.b.conflicts).toEqual([{ profileId: id, kind: 'deleted-there' }]);
+    expect(keep.b.conflicts).toEqual([{ profileId: id, name: 'Edited', kind: 'deleted-there' }]);
     keep.b.resolve(id, 'keep-here');
     keep.a.sync();
     expect(keep.a.names()).toContain('Edited');
@@ -295,7 +295,7 @@ describe('reconcile', () => {
     b.state = { ...b.state, profiles: b.state.profiles.slice(1) };
     b.sync();
 
-    expect(b.conflicts).toEqual([{ profileId: id, kind: 'deleted-here' }]);
+    expect(b.conflicts).toEqual([{ profileId: id, name: 'Edited', kind: 'deleted-here' }]);
     b.resolve(id, 'use-synced');
     expect(b.names()).toEqual(['Two', 'Edited']);
   });

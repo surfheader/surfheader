@@ -30,5 +30,9 @@ export const DEFAULT_SYNC_STATE: SyncState = {
  */
 export const syncState = storage.defineItem<SyncState>('local:syncState', {
   fallback: DEFAULT_SYNC_STATE,
-  version: 1,
+  version: 2,
+  migrations: {
+    // v2: conflicts carry the profile's name. The next sync finds them again.
+    2: (state: SyncState) => ({ ...state, conflicts: [] }),
+  },
 });

@@ -4,8 +4,10 @@ import {
   EMPTY_BASE,
   applyRemoteChanges,
   baseForEnable,
+  baseForResolve,
   parseRemote,
   reconcile,
+  type ConflictChoice,
   type EnableChoice,
   type SyncBase,
 } from './reconcile';
@@ -26,6 +28,8 @@ export interface SyncEngine {
   enable(choice: EnableChoice): Promise<void>;
   /** Stops syncing. Profiles stay on this device and in synced storage. */
   disable(): Promise<void>;
+  /** Settles a conflict by keeping this device's version or using the other device's. */
+  resolve(profileId: string, choice: ConflictChoice): Promise<void>;
 }
 
 function errorMessage(error: unknown): string {
@@ -99,5 +103,14 @@ export function createSyncEngine(area: SyncArea, now: () => number = Date.now): 
       }),
 
     disable: () => serial(() => syncState.setValue(DEFAULT_SYNC_STATE)),
+
+    resolve: (profileId, choice) =>
+      serial(async () => {
+        const { enabled, base } = await syncState.getValue();
+        if (!enabled) return;
+        const remote = parseRemote(await area.get(null));
+        const state = await appState.getValue();
+        await runWith(baseForResolve(base, remote, state, profileId, choice));
+      }),
   };
 }

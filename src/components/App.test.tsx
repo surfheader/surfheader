@@ -5,6 +5,8 @@ import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakePermissions } from '@/lib/permissions/fakePermissions';
 import { appState } from '@/lib/profiles/storage';
+import { FakeSyncClient } from '@/lib/sync/fakeSyncClient';
+import { DEFAULT_SYNC_STATE } from '@/lib/sync/state';
 import { createFakeTabs } from '@/lib/tabs/fakeTabs';
 import App, { type AppProps } from './App';
 
@@ -43,6 +45,21 @@ describe('popup', () => {
     await renderApp();
     expect(profileButtons()).toHaveLength(1);
     expect(screen.getByLabelText('Name')).toHaveProperty('value', 'Profile 1');
+  });
+
+  it('asks about sync conflicts until they are settled', async () => {
+    const sync = new FakeSyncClient({
+      ...DEFAULT_SYNC_STATE,
+      enabled: true,
+      conflicts: [{ profileId: 'p1', name: 'Staging', kind: 'edited' }],
+    });
+    const user = await renderApp({ sync });
+
+    const banner = await screen.findByRole('region', { name: 'Sync conflicts' });
+    await user.click(within(banner).getByRole('button', { name: 'Use the other device’s' }));
+
+    expect(sync.resolved).toEqual([{ profileId: 'p1', choice: 'use-synced' }]);
+    expect(screen.queryByRole('region', { name: 'Sync conflicts' })).toBeNull();
   });
 
   it('adds a profile and selects it', async () => {

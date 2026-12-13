@@ -1,6 +1,6 @@
 import { browser } from 'wxt/browser';
 import type { SyncRequest, SyncResponse } from './messages';
-import type { EnableChoice } from './reconcile';
+import type { ConflictChoice, EnableChoice } from './reconcile';
 import { syncState, type SyncState } from './state';
 
 /** What SurfHeader pages need from sync. Injectable so tests and screenshots can fake it. */
@@ -10,6 +10,7 @@ export interface SyncClient {
   countSyncedProfiles(): Promise<number>;
   enable(choice: EnableChoice): Promise<void>;
   disable(): Promise<void>;
+  resolve(profileId: string, choice: ConflictChoice): Promise<void>;
 }
 
 async function send(request: SyncRequest): Promise<SyncResponse & { ok: true }> {
@@ -26,4 +27,6 @@ export const browserSyncClient: SyncClient = {
   countSyncedProfiles: async () => (await send({ type: 'sync:count' })).count ?? 0,
   enable: async (choice) => void (await send({ type: 'sync:enable', choice })),
   disable: async () => void (await send({ type: 'sync:disable' })),
+  resolve: async (profileId, choice) =>
+    void (await send({ type: 'sync:resolve', profileId, choice })),
 };

@@ -1,10 +1,11 @@
-import type { EnableChoice } from './reconcile';
+import type { ConflictChoice, EnableChoice } from './reconcile';
 import { DEFAULT_SYNC_STATE, type SyncState } from './state';
 import type { SyncClient } from './syncClient';
 
 /** An in-memory `SyncClient` for tests and screenshots. */
 export class FakeSyncClient implements SyncClient {
   enabledWith: EnableChoice | null = null;
+  resolved: { profileId: string; choice: ConflictChoice }[] = [];
   private listeners = new Set<(state: SyncState) => void>();
 
   constructor(
@@ -35,6 +36,15 @@ export class FakeSyncClient implements SyncClient {
 
   async disable() {
     this.update(DEFAULT_SYNC_STATE);
+  }
+
+  async resolve(profileId: string, choice: ConflictChoice) {
+    if (this.failWith) throw this.failWith;
+    this.resolved.push({ profileId, choice });
+    this.update({
+      ...this.state,
+      conflicts: this.state.conflicts.filter((c) => c.profileId !== profileId),
+    });
   }
 
   update(state: SyncState) {
