@@ -20,15 +20,14 @@ export default function CookieEditor({ cookies, onEdit }: CookieEditorProps) {
   };
 
   return (
-    <div className="space-y-2">
+    <section aria-label="Send cookies" className="space-y-2">
+      <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-200">Send cookies</h3>
       <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
         Adds cookies to matching requests, after the ones the site already set. A site cookie with
         the same name is still sent too, and comes first.
       </p>
       {cookies.length === 0 ? (
-        <p className="py-2 text-xs text-slate-400 dark:text-slate-500">
-          No cookies in this profile yet.
-        </p>
+        <p className="py-2 text-xs text-slate-400 dark:text-slate-500">No cookies sent yet.</p>
       ) : (
         <ul className="space-y-1.5">
           {cookies.map((cookie) => (
@@ -49,6 +48,6 @@ export default function CookieEditor({ cookies, onEdit }: CookieEditorProps) {
       >
         + Add cookie
       </button>
-    </div>
+    </section>
   );
 }

@@ -446,7 +446,7 @@ describe('ProfileTabs: filters', () => {
   it('adds a cookie, flags problems, and counts valid ones', async () => {
     const user = setup();
     await user.click(screen.getByRole('tab', { name: /Cookies/ }));
-    expect(screen.getByText('No cookies in this profile yet.')).toBeTruthy();
+    expect(screen.getByText('No cookies sent yet.')).toBeTruthy();
 
     await user.click(screen.getByRole('button', { name: '+ Add cookie' }));
     expect(document.activeElement).toBe(screen.getByLabelText('Cookie name'));
@@ -460,6 +460,36 @@ describe('ProfileTabs: filters', () => {
     expect(screen.getByRole('tab', { name: /Cookies/ }).textContent).toContain('1');
 
     await user.click(screen.getByRole('button', { name: 'Remove cookie' }));
-    expect(screen.getByText('No cookies in this profile yet.')).toBeTruthy();
+    expect(screen.getByText('No cookies sent yet.')).toBeTruthy();
+  });
+
+  it('sets a cookie with options, opening them when one needs fixing', async () => {
+    const user = setup();
+    await user.click(screen.getByRole('tab', { name: /Cookies/ }));
+    const section = screen.getByRole('region', { name: 'Set cookies' });
+    expect(within(section).getByText('No cookies set yet.')).toBeTruthy();
+
+    await user.click(within(section).getByRole('button', { name: '+ Set cookie' }));
+    await user.type(within(section).getByLabelText('Cookie name'), 'id');
+    expect(within(section).getByText('Path=/ · Session')).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /Cookies/ }).textContent).toContain('1');
+
+    await user.click(within(section).getByRole('button', { name: 'Show cookie options' }));
+    await user.type(within(section).getByLabelText('Max-Age'), '3600');
+    await user.selectOptions(within(section).getByLabelText('SameSite'), 'None');
+    expect(within(section).getByText('SameSite=None needs Secure')).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /Cookies/ }).textContent).not.toMatch(/\d/);
+
+    await user.click(within(section).getByLabelText('Secure'));
+    await user.click(within(section).getByRole('button', { name: 'Hide cookie options' }));
+    expect(
+      within(section).getByText('Path=/ · Max-Age=3600 · Secure · SameSite=None'),
+    ).toBeTruthy();
+
+    // A problem in an option keeps the options open.
+    await user.click(within(section).getByRole('button', { name: 'Show cookie options' }));
+    await user.click(within(section).getByLabelText('Secure'));
+    await user.click(within(section).getByRole('button', { name: 'Hide cookie options' }));
+    expect(within(section).getByLabelText('Secure')).toBeTruthy();
   });
 });

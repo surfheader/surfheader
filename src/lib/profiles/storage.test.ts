@@ -39,6 +39,7 @@ describe('appState', () => {
       cookies: [],
       requestMethods: [],
       initiatorFilters: [],
+      setCookies: [],
     });
   });
 

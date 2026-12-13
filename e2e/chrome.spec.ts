@@ -1,9 +1,10 @@
 import type { browser } from 'wxt/browser';
-import type { Page, Worker } from '@playwright/test';
+import type { BrowserContext, Page, Worker } from '@playwright/test';
 import {
   createCookieRule,
   createHeaderRule,
   createRedirectRule,
+  createSetCookieRule,
 } from '../src/lib/profiles/factories';
 import type { HeaderRule } from '../src/lib/profiles/types';
 import { RESPONSE_HEADER_PRESETS } from '../src/lib/rules/presets';
@@ -27,6 +28,12 @@ function fetchEcho(page: Page, url: string): Promise<Record<string, string>> {
 function presetRows(id: string): HeaderRule[] {
   const preset = RESPONSE_HEADER_PRESETS.find((p) => p.id === id)!;
   return preset.headers.map((h) => createHeaderRule(h));
+}
+
+/** The browser's saved cookies for a URL, as sorted `name=value` pairs. */
+async function cookieNames(context: BrowserContext, url: string): Promise<string[]> {
+  const cookies = await context.cookies(url);
+  return cookies.map((c) => `${c.name}=${c.value}`).sort();
 }
 
 async function tabIdOf(background: Worker, url: string): Promise<number> {
@@ -98,6 +105,39 @@ test.describe('cookies', () => {
     const page = await context.newPage();
     const headers = await loadEcho(page, `${server.origin}/echo`);
     expect(headers.cookie).toBe('added=2');
+  });
+
+  test('sets cookies alongside the site’s', async ({ context, server, applyProfiles }) => {
+    await applyProfiles([
+      {
+        setCookies: [
+          createSetCookieRule({ name: 'one', value: '1' }),
+          createSetCookieRule({ name: 'two', value: '2', httpOnly: true }),
+        ],
+      },
+    ]);
+    const page = await context.newPage();
+    await page.goto(`${server.origin}/set-cookie`);
+    expect(await cookieNames(context, server.origin)).toEqual(['one=1', 'site=1', 'two=2']);
+  });
+
+  test('sets only its cookies when a row removes Set-Cookie', async ({
+    context,
+    server,
+    applyProfiles,
+  }) => {
+    await applyProfiles([
+      {
+        responseHeaders: [createHeaderRule({ name: 'Set-Cookie', value: '' })],
+        setCookies: [
+          createSetCookieRule({ name: 'one', value: '1' }),
+          createSetCookieRule({ name: 'two', value: '2' }),
+        ],
+      },
+    ]);
+    const page = await context.newPage();
+    await page.goto(`${server.origin}/set-cookie`);
+    expect(await cookieNames(context, server.origin)).toEqual(['one=1', 'two=2']);
   });
 });
 

@@ -4,6 +4,7 @@ import type {
   HeaderRule,
   Profile,
   RedirectRule,
+  SetCookieRule,
   UrlFilter,
   UrlFilterType,
 } from './types';
@@ -39,6 +40,22 @@ export function createCookieRule(overrides: Partial<CookieRule> = {}): CookieRul
   return { id: createId(), enabled: true, name: '', value: '', ...overrides };
 }
 
+export function createSetCookieRule(overrides: Partial<SetCookieRule> = {}): SetCookieRule {
+  return {
+    id: createId(),
+    enabled: true,
+    name: '',
+    value: '',
+    path: '/',
+    domain: '',
+    maxAge: null,
+    secure: false,
+    httpOnly: false,
+    sameSite: '',
+    ...overrides,
+  };
+}
+
 export function createUrlFilter(
   type: UrlFilterType = 'include',
   overrides: Partial<UrlFilter> = {},
@@ -71,6 +88,7 @@ export function createProfile(existingCount: number, overrides: Partial<Profile>
     requestHeaders: [createHeaderRule()],
     responseHeaders: [],
     cookies: [],
+    setCookies: [],
     urlFilters: [],
     initiatorFilters: [],
     redirects: [],

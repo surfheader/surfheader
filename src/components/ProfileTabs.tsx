@@ -9,12 +9,14 @@ import { getActiveInitiators } from '@/lib/rules/initiators';
 import { getActivePatterns } from '@/lib/rules/urlFilters';
 import { RESPONSE_HEADER_PRESETS, applyPreset, isPresetApplied } from '@/lib/rules/presets';
 import { getActiveRedirects } from '@/lib/rules/redirects';
+import { getActiveSetCookies } from '@/lib/rules/setCookies';
 import ChipFilter from './ChipFilter';
 import CookieEditor from './CookieEditor';
 import HeaderEditor from './HeaderEditor';
 import HeaderPresetMenu from './HeaderPresetMenu';
 import InitiatorFilterEditor from './InitiatorFilterEditor';
 import RedirectEditor from './RedirectEditor';
+import SetCookieEditor from './SetCookieEditor';
 import TabFilter from './TabFilter';
 import TimeLimit from './TimeLimit';
 import UrlFilterEditor from './UrlFilterEditor';
@@ -26,8 +28,11 @@ export interface ProfileTabsProps {
   onChange: (patch: ProfilePatch) => void;
 }
 
-/** Lists with their own tab. Initiator filters live on the Filters tab. */
-type TabKey = Exclude<ProfileListKey, 'initiatorFilters'>;
+/**
+ * Lists with their own tab. Initiator filters live on the Filters tab, and
+ * cookies to set on the Cookies tab.
+ */
+type TabKey = Exclude<ProfileListKey, 'initiatorFilters' | 'setCookies'>;
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: 'requestHeaders', label: 'Request' },
@@ -51,7 +56,11 @@ function activeCount(profile: Profile, key: TabKey): number {
     );
   }
   if (key === 'redirects') return getActiveRedirects(profile.redirects).length;
-  if (key === 'cookies') return getActiveCookies(profile.cookies).length;
+  if (key === 'cookies') {
+    return (
+      getActiveCookies(profile.cookies).length + getActiveSetCookies(profile.setCookies).length
+    );
+  }
   return profile[key].filter((r) => r.enabled && r.name.trim() !== '').length;
 }
 
@@ -138,7 +147,16 @@ export default function ProfileTabs({ profile, openTabs, onEditList, onChange }:
             />
           </div>
         ) : activeKey === 'cookies' ? (
-          <CookieEditor cookies={profile.cookies} onEdit={(edit) => onEditList('cookies', edit)} />
+          <div className="space-y-5">
+            <CookieEditor
+              cookies={profile.cookies}
+              onEdit={(edit) => onEditList('cookies', edit)}
+            />
+            <SetCookieEditor
+              cookies={profile.setCookies}
+              onEdit={(edit) => onEditList('setCookies', edit)}
+            />
+          </div>
         ) : activeKey === 'redirects' ? (
           <RedirectEditor
             redirects={profile.redirects}

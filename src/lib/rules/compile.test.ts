@@ -4,6 +4,7 @@ import {
   createHeaderRule,
   createProfile,
   createRedirectRule,
+  createSetCookieRule,
   createUrlFilter,
 } from '../profiles/factories';
 import type { AppState, Profile } from '../profiles/types';
@@ -387,6 +388,25 @@ describe('compileRules with cookies', () => {
     expect(compileRules(stateWith([profile]))[0]!.action).toEqual({
       type: 'modifyHeaders',
       requestHeaders: [{ header: 'Cookie', operation: 'append', value: 'a=1' }],
+    });
+  });
+});
+
+describe('compileRules with cookies to set', () => {
+  it('appends a Set-Cookie response header per cookie, even with no header rows', () => {
+    const profile = profileWith(0, {
+      requestHeaders: [],
+      setCookies: [
+        createSetCookieRule({ name: 'a', value: '1' }),
+        createSetCookieRule({ name: 'b', value: '2', path: '', httpOnly: true }),
+      ],
+    });
+    expect(compileRules(stateWith([profile]))[0]!.action).toEqual({
+      type: 'modifyHeaders',
+      responseHeaders: [
+        { header: 'Set-Cookie', operation: 'append', value: 'a=1; Path=/' },
+        { header: 'Set-Cookie', operation: 'append', value: 'b=2; HttpOnly' },
+      ],
     });
   });
 });

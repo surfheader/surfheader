@@ -1,6 +1,7 @@
 import type { AppState } from '../profiles/types';
 import { getActiveProfiles } from '../rules/compile';
 import { getActiveCookies } from '../rules/cookies';
+import { getActiveSetCookies } from '../rules/setCookies';
 import { compileHeaders } from '../rules/headers';
 import { getActiveRedirects } from '../rules/redirects';
 
@@ -26,6 +27,7 @@ export function countActiveChanges(state: AppState, now: number = Date.now()): n
       compileHeaders(profile.requestHeaders, 'request').length +
       compileHeaders(profile.responseHeaders, 'response').length +
       getActiveCookies(profile.cookies).length +
+      getActiveSetCookies(profile.setCookies).length +
       getActiveRedirects(profile.redirects).length,
     0,
   );

@@ -76,13 +76,13 @@ ModHeader changed single CSP directives, but browsers only let extensions replac
 
 ### Cookies
 
-ModHeader cookie changes import as [cookies](/surfheader/guides/cookies/). ModHeader replaced a cookie the site had set, but SurfHeader adds yours alongside it, so a site cookie with the same name is still sent too, and comes first. See [How cookies are added](/surfheader/guides/cookies/#how-cookies-are-added) for ways around that.
+ModHeader cookie changes import as [sent cookies](/surfheader/guides/cookies/#send-a-cookie). ModHeader replaced a cookie the site had set, but SurfHeader adds yours alongside it, so a site cookie with the same name is still sent too, and comes first. See [How sent cookies are added](/surfheader/guides/cookies/#how-sent-cookies-are-added) for ways around that.
 
 ### Not supported yet
 
 These are skipped, and listed after the import:
 
-- `Set-Cookie` modifications
+- `Set-Cookie` modifications, which changed cookies the site set. To set your own cookies instead, use [Set cookies](/surfheader/guides/cookies/#set-a-cookie).
 - Tab group and window filters
 - Request methods on exclude filters
 - Filters saved in an old ModHeader format

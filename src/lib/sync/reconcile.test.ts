@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createHeaderRule, createProfile } from '../profiles/factories';
+import { createHeaderRule, createProfile, createSetCookieRule } from '../profiles/factories';
 import type { AppState, Profile } from '../profiles/types';
 import {
   EMPTY_BASE,
@@ -175,6 +175,17 @@ describe('reconcile', () => {
       requestMethods: ['post', 'put'],
       resourceTypes: ['xmlhttprequest'],
     });
+  });
+
+  it('syncs cookies to set', () => {
+    const { a, b } = pair(profile('One'));
+    const id = a.state.profiles[0]!.id;
+    const cookie = createSetCookieRule({ name: 'id', value: '1', maxAge: 60, httpOnly: true });
+    a.edit(id, { setCookies: [cookie] });
+    a.sync();
+    b.sync();
+
+    expect(b.state.profiles[0]!.setCookies).toEqual([cookie]);
   });
 
   it('syncs additions, deletions, and reordering', () => {
