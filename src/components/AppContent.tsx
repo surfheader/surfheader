@@ -5,6 +5,7 @@ import { useHostAccess } from '@/hooks/useHostAccess';
 import { useOpenTabs } from '@/hooks/useOpenTabs';
 import { useTheme } from '@/hooks/useTheme';
 import type { PermissionsApi } from '@/lib/permissions/hostAccess';
+import type { SyncClient } from '@/lib/sync/syncClient';
 import type { TabsApi } from '@/lib/tabs/tabsApi';
 import {
   addProfile,
@@ -26,10 +27,12 @@ import ProfileSidebar from './ProfileSidebar';
 import ProfileTabs from './ProfileTabs';
 import SettingsView from './SettingsView';
 import StatusMessage from './StatusMessage';
+import SyncPanel from './SyncPanel';
 
 export interface AppContentProps {
   permissions: PermissionsApi;
   tabs: TabsApi;
+  sync: SyncClient;
   /** Extra icon buttons shown beside Settings in the sidebar (e.g. Open in tab). */
   sidebarActions?: ReactNode;
 }
@@ -40,7 +43,7 @@ type View = 'profile' | 'settings';
  * The SurfHeader UI (used by both the popup and the full-page view), connected to the persisted
  * app state and the browser's site-access permission.
  */
-export default function AppContent({ permissions, tabs, sidebarActions }: AppContentProps) {
+export default function AppContent({ permissions, tabs, sync, sidebarActions }: AppContentProps) {
   const app = useAppState();
   const access = useHostAccess(permissions);
   const theme = useTheme();
@@ -105,6 +108,7 @@ export default function AppContent({ permissions, tabs, sidebarActions }: AppCon
             onThemeChange={theme.setPreference}
             onImport={(profiles) => update((s) => appendProfiles(s, profiles))}
             onClose={() => setView('profile')}
+            sync={<SyncPanel client={sync} profiles={state.profiles} />}
           />
         ) : selected ? (
           <>

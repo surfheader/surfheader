@@ -64,9 +64,22 @@ export function parseSurfHeaderExport(data: JsonRecord): ImportResult | { error:
   return { profiles, warnings: [] };
 }
 
-function sanitizeProfile(raw: JsonRecord, index: number): Profile {
+export interface SanitizeOptions {
+  /** Keep valid ids instead of regenerating them, e.g. for profiles synced between devices. */
+  keepIds?: boolean;
+}
+
+/** Re-validates one profile's fields, filling in defaults for anything missing or invalid. */
+export function sanitizeProfile(
+  raw: JsonRecord,
+  index: number,
+  { keepIds = false }: SanitizeOptions = {},
+): Profile {
+  const id = (record: JsonRecord) =>
+    keepIds && typeof record.id === 'string' && record.id !== '' ? { id: record.id } : {};
   const toRule = (rule: JsonRecord) =>
     createHeaderRule({
+      ...id(rule),
       enabled: asBoolean(rule.enabled, true),
       name: asString(rule.name),
       value: asString(rule.value),
@@ -76,6 +89,7 @@ function sanitizeProfile(raw: JsonRecord, index: number): Profile {
     });
 
   return createProfile(index, {
+    ...id(raw),
     name: asString(raw.name).trim() || `Imported profile ${index + 1}`,
     shortTitle: asString(raw.shortTitle).trim().slice(0, 3) || String(index + 1),
     color: asHexColor(raw.color, PROFILE_COLORS[index % PROFILE_COLORS.length]!),
@@ -84,6 +98,7 @@ function sanitizeProfile(raw: JsonRecord, index: number): Profile {
     responseHeaders: asRecords(raw.responseHeaders).map(toRule),
     cookies: asRecords(raw.cookies).map((c) =>
       createCookieRule({
+        ...id(c),
         enabled: asBoolean(c.enabled, true),
         name: asString(c.name),
         value: asString(c.value),
@@ -93,12 +108,14 @@ function sanitizeProfile(raw: JsonRecord, index: number): Profile {
       .filter((f) => f.type === 'include' || f.type === 'exclude')
       .map((f) =>
         createUrlFilter(f.type as 'include' | 'exclude', {
+          ...id(f),
           enabled: asBoolean(f.enabled, true),
           pattern: asString(f.pattern),
         }),
       ),
     redirects: asRecords(raw.redirects).map((r) =>
       createRedirectRule({
+        ...id(r),
         enabled: asBoolean(r.enabled, true),
         from: asString(r.from),
         to: asString(r.to),

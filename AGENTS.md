@@ -8,7 +8,7 @@ SurfHeader is a Firefox and Chrome (MV3) extension that modifies HTTP headers wi
 
 - **Extension:** WXT, React, TypeScript, and Tailwind in `src/`.
 - **Docs site:** Starlight (Astro) in `docs/`, published to https://surfheader.github.io/surfheader/. It is a separate pnpm project with its own lockfile.
-- **Privacy:** no telemetry, remote code, accounts, sync, or `externally_connectable`. The extension makes no network requests of its own.
+- **Privacy:** no telemetry, remote code, SurfHeader servers or accounts, or `externally_connectable`. The extension makes no network requests of its own. Optional profile sync uses the browser's own `storage.sync`, so it travels through the user's Firefox or Google account, never a SurfHeader service.
 
 ## Setup and checks
 
