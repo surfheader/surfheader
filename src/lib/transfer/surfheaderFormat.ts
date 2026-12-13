@@ -6,6 +6,7 @@ import {
   createRedirectRule,
   createUrlFilter,
 } from '../profiles/factories';
+import { isRequestMethod } from '../profiles/requestMethods';
 import { isResourceType } from '../profiles/resourceTypes';
 import type { Profile } from '../profiles/types';
 import {
@@ -123,6 +124,7 @@ export function sanitizeProfile(
       }),
     ),
     resourceTypes: [...new Set(asStrings(raw.resourceTypes).filter(isResourceType))],
+    requestMethods: [...new Set(asStrings(raw.requestMethods).filter(isRequestMethod))],
     // Tab ids only mean something in the session that exported them.
     tabIds: Array.isArray(raw.tabIds) ? [] : null,
     activeUntil: asTimestamp(raw.activeUntil),

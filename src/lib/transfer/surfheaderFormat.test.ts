@@ -56,6 +56,17 @@ describe('parseSurfHeaderExport', () => {
     expect(result.profiles.map((p) => p.resourceTypes)).toEqual([['script', 'main_frame'], []]);
   });
 
+  it('keeps known request methods and drops unknown or duplicate ones', () => {
+    const result = parseSurfHeaderExport({
+      format: 'surfheader',
+      version: 1,
+      profiles: [{ requestMethods: ['post', 'POST', 'connect', 'post', 'get'] }, {}],
+    });
+    if ('error' in result) throw new Error(result.error);
+
+    expect(result.profiles.map((p) => p.requestMethods)).toEqual([['post', 'get'], []]);
+  });
+
   it('exports a tab limit without its session-only tab ids, and imports it with none', () => {
     const exported = JSON.parse(serializeExport([createProfile(0, { tabIds: [3, 4] })]));
     expect(exported.profiles[0].tabIds).toEqual([]);

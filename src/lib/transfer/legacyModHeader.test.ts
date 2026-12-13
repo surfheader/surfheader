@@ -122,15 +122,55 @@ describe('convertLegacyModHeader edge cases', () => {
     expect(profiles[0]!.urlFilters).toEqual([]);
   });
 
-  it('skips unsupported exclude regexes and request-method restrictions with notes', () => {
+  it('skips unsupported exclude regexes and methods on exclude filters with notes', () => {
     const { profiles, warnings } = convertLegacyModHeader({
       title: 'P',
       excludeUrlFilters: [{ urlRegex: '^(?!https)', methods: ['GET'] }],
     });
     expect(profiles[0]!.urlFilters).toEqual([]);
+    expect(profiles[0]!.requestMethods).toEqual([]);
     expect(warnings).toEqual([
-      '"P": dropped request-method restrictions on URL filters (not supported yet)',
       '"P": skipped exclude filter "^(?!https)": not a supported regular expression',
+      '"P": dropped request methods on exclude filters (not supported)',
+    ]);
+  });
+
+  it('limits the profile to the methods its include filters list', () => {
+    const { profiles, warnings } = convertLegacyModHeader({
+      title: 'P',
+      urlFilters: [
+        { urlRegex: 'a\\.test', methods: ['POST', 'PUT'] },
+        { urlRegex: 'b\\.test', methods: ['PUT', 'POST'] },
+        { urlRegex: 'c\\.test', enabled: false },
+      ],
+    });
+    expect(profiles[0]!.requestMethods).toEqual(['post', 'put']);
+    expect(warnings).toEqual([]);
+  });
+
+  it('notes when different filter methods combine or unknown methods are skipped', () => {
+    const { profiles, warnings } = convertLegacyModHeader({
+      title: 'P',
+      urlFilters: [
+        { urlRegex: 'a\\.test', methods: ['GET'] },
+        { urlRegex: 'b\\.test', methods: ['DELETE', 'CONNECT'] },
+      ],
+    });
+    expect(profiles[0]!.requestMethods).toEqual(['get', 'delete']);
+    expect(warnings).toEqual([
+      '"P": skipped unsupported request methods: CONNECT',
+      '"P": request methods from URL filters now apply to the whole profile',
+    ]);
+  });
+
+  it('drops filter methods when another enabled filter matches every method', () => {
+    const { profiles, warnings } = convertLegacyModHeader({
+      title: 'P',
+      urlFilters: [{ urlRegex: 'a\\.test', methods: ['GET'] }, { urlRegex: 'b\\.test' }],
+    });
+    expect(profiles[0]!.requestMethods).toEqual([]);
+    expect(warnings).toEqual([
+      '"P": dropped request methods on URL filters, since other filters match every method',
     ]);
   });
 

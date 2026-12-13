@@ -58,6 +58,10 @@ An unescaped `.` is treated as a literal dot, since that's almost always what it
 
 Exclude filters stay regular expressions. In SurfHeader, a matching URL also [skips lower-priority profiles](/surfheader/guides/filters/#never-apply-to-exclude-regexes), so check exclusions on profiles you use alongside others.
 
+### Request methods
+
+ModHeader set request methods on each URL filter. SurfHeader sets them for the whole profile under [request methods](/surfheader/guides/filters/#request-methods), so methods on include filters become the profile's methods. This only happens when every enabled include filter lists methods; otherwise they're dropped, since the other filters matched every method. Methods on exclude filters are dropped. Each case is listed after the import.
+
 ### Tab filters
 
 A tab filter is kept, but its tabs need choosing again, since they came from another browser session. Until you add tabs, the profile doesn't apply anywhere.
@@ -80,5 +84,5 @@ These are skipped, and listed after the import:
 
 - `Set-Cookie` modifications
 - Tab group and window filters
-- Request-method restrictions on URL filters
+- Request methods on exclude filters
 - Filters saved in an old ModHeader format

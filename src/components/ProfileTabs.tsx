@@ -1,16 +1,18 @@
 import { useState } from 'react';
 import type { OpenTabsState } from '@/hooks/useOpenTabs';
 import type { ProfileListKey, ProfilePatch } from '@/lib/profiles/operations';
+import { REQUEST_METHODS } from '@/lib/profiles/requestMethods';
+import { RESOURCE_TYPES } from '@/lib/profiles/resourceTypes';
 import type { Profile } from '@/lib/profiles/types';
 import { getActiveCookies } from '@/lib/rules/cookies';
 import { getActivePatterns } from '@/lib/rules/urlFilters';
 import { RESPONSE_HEADER_PRESETS, applyPreset, isPresetApplied } from '@/lib/rules/presets';
 import { getActiveRedirects } from '@/lib/rules/redirects';
+import ChipFilter from './ChipFilter';
 import CookieEditor from './CookieEditor';
 import HeaderEditor from './HeaderEditor';
 import HeaderPresetMenu from './HeaderPresetMenu';
 import RedirectEditor from './RedirectEditor';
-import ResourceTypeFilter from './ResourceTypeFilter';
 import TabFilter from './TabFilter';
 import TimeLimit from './TimeLimit';
 import UrlFilterEditor from './UrlFilterEditor';
@@ -36,6 +38,7 @@ function activeCount(profile: Profile, key: ProfileListKey): number {
       getActivePatterns(profile.urlFilters, 'include').length +
       getActivePatterns(profile.urlFilters, 'exclude').length +
       (profile.resourceTypes.length > 0 ? 1 : 0) +
+      (profile.requestMethods.length > 0 ? 1 : 0) +
       (profile.tabIds !== null ? 1 : 0) +
       (profile.activeUntil !== null ? 1 : 0)
     );
@@ -97,9 +100,21 @@ export default function ProfileTabs({ profile, openTabs, onEditList, onChange }:
               filters={profile.urlFilters}
               onEdit={(edit) => onEditList('urlFilters', edit)}
             />
-            <ResourceTypeFilter
+            <ChipFilter
+              title="Request types"
+              options={RESOURCE_TYPES}
               value={profile.resourceTypes}
               onChange={(resourceTypes) => onChange({ resourceTypes })}
+              allHint="Applies to every type of request. Pick types to limit it."
+              someHint="Only applies to the selected types of request."
+            />
+            <ChipFilter
+              title="Request methods"
+              options={REQUEST_METHODS}
+              value={profile.requestMethods}
+              onChange={(requestMethods) => onChange({ requestMethods })}
+              allHint="Applies to every request method. Pick methods to limit it."
+              someHint="Only applies to requests with the selected methods."
             />
             <TabFilter
               value={profile.tabIds}

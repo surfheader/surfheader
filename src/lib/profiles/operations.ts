@@ -52,6 +52,7 @@ export function duplicateProfile(state: AppState, id: string): AppState {
     urlFilters: fresh(original.urlFilters),
     redirects: fresh(original.redirects),
     resourceTypes: [...original.resourceTypes],
+    requestMethods: [...original.requestMethods],
     tabIds: original.tabIds && [...original.tabIds],
   };
 

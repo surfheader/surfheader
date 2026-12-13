@@ -164,6 +164,19 @@ describe('reconcile', () => {
     expect(a.state.profiles[0]!.alwaysOn).toBe(false);
   });
 
+  it('syncs filters such as request methods', () => {
+    const { a, b } = pair(profile('One'));
+    const id = a.state.profiles[0]!.id;
+    a.edit(id, { requestMethods: ['post', 'put'], resourceTypes: ['xmlhttprequest'] });
+    a.sync();
+    b.sync();
+
+    expect(b.state.profiles[0]).toMatchObject({
+      requestMethods: ['post', 'put'],
+      resourceTypes: ['xmlhttprequest'],
+    });
+  });
+
   it('syncs additions, deletions, and reordering', () => {
     const one = profile('One');
     const two = profile('Two');

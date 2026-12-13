@@ -42,7 +42,7 @@ Lookarounds and backreferences aren't supported. SurfHeader doesn't check regex 
 
 ## Redirects and filters
 
-Redirects follow the profile's [request types](/surfheader/guides/filters/#request-types), [tabs](/surfheader/guides/filters/#tabs), [time limit](/surfheader/guides/filters/#time-limit), and [exclude regexes](/surfheader/guides/filters/#never-apply-to-exclude-regexes). Include patterns don't apply, since each redirect already says which URLs it matches.
+Redirects follow the profile's [request types](/surfheader/guides/filters/#request-types), [request methods](/surfheader/guides/filters/#request-methods), [tabs](/surfheader/guides/filters/#tabs), [time limit](/surfheader/guides/filters/#time-limit), and [exclude regexes](/surfheader/guides/filters/#never-apply-to-exclude-regexes). Include patterns don't apply, since each redirect already says which URLs it matches.
 
 The redirected request still gets the profile's header changes.
 

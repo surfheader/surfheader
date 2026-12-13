@@ -37,6 +37,7 @@ describe('appState', () => {
       activeUntil: null,
       redirects: [],
       cookies: [],
+      requestMethods: [],
     });
   });
 

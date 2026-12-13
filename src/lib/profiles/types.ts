@@ -1,3 +1,4 @@
+import type { RequestMethod } from './requestMethods';
 import type { ResourceType } from './resourceTypes';
 
 /** A single header modification within a profile. */
@@ -73,6 +74,8 @@ export interface Profile {
   redirects: RedirectRule[];
   /** Request types this profile applies to. Empty means every type. */
   resourceTypes: ResourceType[];
+  /** Request methods this profile applies to. Empty means every method. */
+  requestMethods: RequestMethod[];
   /**
    * Tabs this profile is limited to, or `null` for every tab. Tab ids only last
    * for a browser session, so closed tabs are pruned; an empty list means the

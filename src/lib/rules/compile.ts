@@ -1,4 +1,5 @@
 import type { AppState, Profile } from '../profiles/types';
+import { REQUEST_METHODS } from '../profiles/requestMethods';
 import { RESOURCE_TYPES } from '../profiles/resourceTypes';
 import { mergeCookies } from './cookies';
 import { compileHeaders } from './headers';
@@ -58,7 +59,7 @@ export function getActiveProfiles(state: AppState, now: number = Date.now()): Pr
  * Each active profile with applicable headers, cookies, or redirects gets a priority
  * band of two levels, higher for higher-precedence profiles (so the selected
  * profile wins conflicts). Every rule is limited to the profile's resource
- * types and tabs (all by default).
+ * types, request methods, and tabs (all by default).
  *
  * - `modifyHeaders` rules at the lower level: one matching every URL, or one
  *   per include pattern.
@@ -91,6 +92,11 @@ export function compileRules(state: AppState, now: number = Date.now()): DnrRule
 
     const scope = {
       resourceTypes: profileResourceTypes(profile),
+      ...(profile.requestMethods.length > 0 && {
+        requestMethods: REQUEST_METHODS.map((m) => m.value).filter((m) =>
+          profile.requestMethods.includes(m),
+        ),
+      }),
       ...(profile.tabIds !== null && { tabIds: profile.tabIds }),
     };
     if (hasHeaders) {
