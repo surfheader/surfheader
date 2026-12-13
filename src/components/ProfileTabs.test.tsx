@@ -275,6 +275,27 @@ describe('ProfileTabs: filters', () => {
     expect(screen.getByRole('tab', { name: /Filters/ }).textContent).not.toMatch(/\d/);
   });
 
+  it('limits the profile to requests from some sites and not others', async () => {
+    const user = setup();
+    await openFilters(user);
+
+    const only = screen.getByRole('region', { name: 'Only requests from' });
+    await user.click(within(only).getByRole('button', { name: '+ Add site' }));
+    expect(document.activeElement).toBe(within(only).getByLabelText('Site domain'));
+    await user.type(within(only).getByLabelText('Site domain'), 'app.example.com');
+
+    const never = screen.getByRole('region', { name: 'Never requests from' });
+    await user.click(within(never).getByRole('button', { name: '+ Add excluded site' }));
+    await user.type(within(never).getByLabelText('Site domain'), 'https://ads.example.com');
+
+    expect(within(never).getByText(/Not a domain/)).toBeTruthy();
+    expect(within(only).queryByText(/Not a domain/)).toBeNull();
+    expect(screen.getByRole('tab', { name: /Filters/ }).textContent).toContain('1');
+
+    await user.click(within(only).getByRole('switch', { name: 'Enable site app.example.com' }));
+    expect(screen.getByRole('tab', { name: /Filters/ }).textContent).not.toMatch(/\d/);
+  });
+
   it('limits the profile to chosen request methods', async () => {
     const user = setup();
     await openFilters(user);

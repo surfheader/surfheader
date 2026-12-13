@@ -56,6 +56,30 @@ describe('parseSurfHeaderExport', () => {
     expect(result.profiles.map((p) => p.resourceTypes)).toEqual([['script', 'main_frame'], []]);
   });
 
+  it('reads initiator filters, dropping ones with an unknown type', () => {
+    const result = parseSurfHeaderExport({
+      format: 'surfheader',
+      version: 1,
+      profiles: [
+        {
+          initiatorFilters: [
+            { type: 'include', pattern: 'app.example.com' },
+            { type: 'exclude', pattern: 'ads.example.com', enabled: false },
+            { type: 'other', pattern: 'x.test' },
+          ],
+        },
+        {},
+      ],
+    });
+    if ('error' in result) throw new Error(result.error);
+
+    expect(result.profiles[0]!.initiatorFilters).toMatchObject([
+      { type: 'include', pattern: 'app.example.com', enabled: true },
+      { type: 'exclude', pattern: 'ads.example.com', enabled: false },
+    ]);
+    expect(result.profiles[1]!.initiatorFilters).toEqual([]);
+  });
+
   it('keeps known request methods and drops unknown or duplicate ones', () => {
     const result = parseSurfHeaderExport({
       format: 'surfheader',

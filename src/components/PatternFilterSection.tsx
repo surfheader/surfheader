@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
 import type { RowPatch } from '@/lib/profiles/rows';
 import type { UrlFilter } from '@/lib/profiles/types';
-import UrlFilterRow from './UrlFilterRow';
+import PatternFilterRow, { type PatternFilterRowProps } from './PatternFilterRow';
 
-export interface UrlFilterSectionProps {
+export interface PatternFilterSectionProps extends Pick<
+  PatternFilterRowProps,
+  'inputLabel' | 'kindLabel' | 'placeholder' | 'isValid' | 'invalidMessage'
+> {
   title: string;
   description: ReactNode;
-  placeholder: string;
   addLabel: string;
   filters: UrlFilter[];
   focusFilterId: string | null;
@@ -15,17 +17,18 @@ export interface UrlFilterSectionProps {
   onRemove: (id: string) => void;
 }
 
-export default function UrlFilterSection({
+/** A titled list of include or exclude entries, with a button to add one. */
+export default function PatternFilterSection({
   title,
   description,
-  placeholder,
   addLabel,
   filters,
   focusFilterId,
   onAdd,
   onChange,
   onRemove,
-}: UrlFilterSectionProps) {
+  ...rowProps
+}: PatternFilterSectionProps) {
   return (
     <section aria-label={title} className="space-y-1.5">
       <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-200">{title}</h3>
@@ -33,10 +36,10 @@ export default function UrlFilterSection({
       {filters.length > 0 && (
         <ul className="space-y-1.5">
           {filters.map((filter) => (
-            <UrlFilterRow
+            <PatternFilterRow
               key={filter.id}
+              {...rowProps}
               filter={filter}
-              placeholder={placeholder}
               autoFocus={filter.id === focusFilterId}
               onChange={(patch) => onChange(filter.id, patch)}
               onRemove={() => onRemove(filter.id)}

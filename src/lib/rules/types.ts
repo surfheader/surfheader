@@ -32,6 +32,10 @@ export interface DnrRule {
     resourceTypes: ResourceType[];
     /** Only requests with these methods; omitted means every method. */
     requestMethods?: RequestMethod[];
+    /** Only requests made by these domains (and their subdomains). */
+    initiatorDomains?: string[];
+    /** Never requests made by these domains (and their subdomains). */
+    excludedInitiatorDomains?: string[];
     /** Wildcard pattern matched anywhere in the URL. */
     urlFilter?: string;
     /** RE2 regular expression matched against the URL. */

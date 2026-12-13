@@ -5,6 +5,7 @@ import { mergeCookies } from './cookies';
 import { compileHeaders } from './headers';
 import { getActiveRedirects } from './redirects';
 import type { DnrRule, ResourceType } from './types';
+import { getActiveInitiators } from './initiators';
 import { getActivePatterns } from './urlFilters';
 
 /**
@@ -59,7 +60,7 @@ export function getActiveProfiles(state: AppState, now: number = Date.now()): Pr
  * Each active profile with applicable headers, cookies, or redirects gets a priority
  * band of two levels, higher for higher-precedence profiles (so the selected
  * profile wins conflicts). Every rule is limited to the profile's resource
- * types, request methods, and tabs (all by default).
+ * types, request methods, initiating sites, and tabs (all by default).
  *
  * - `modifyHeaders` rules at the lower level: one matching every URL, or one
  *   per include pattern.
@@ -90,6 +91,8 @@ export function compileRules(state: AppState, now: number = Date.now()): DnrRule
       ...(responseHeaders.length > 0 && { responseHeaders }),
     };
 
+    const initiators = getActiveInitiators(profile.initiatorFilters, 'include');
+    const excludedInitiators = getActiveInitiators(profile.initiatorFilters, 'exclude');
     const scope = {
       resourceTypes: profileResourceTypes(profile),
       ...(profile.requestMethods.length > 0 && {
@@ -97,6 +100,8 @@ export function compileRules(state: AppState, now: number = Date.now()): DnrRule
           profile.requestMethods.includes(m),
         ),
       }),
+      ...(initiators.length > 0 && { initiatorDomains: initiators }),
+      ...(excludedInitiators.length > 0 && { excludedInitiatorDomains: excludedInitiators }),
       ...(profile.tabIds !== null && { tabIds: profile.tabIds }),
     };
     if (hasHeaders) {

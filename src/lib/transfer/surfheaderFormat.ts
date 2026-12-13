@@ -78,6 +78,16 @@ export function sanitizeProfile(
 ): Profile {
   const id = (record: JsonRecord) =>
     keepIds && typeof record.id === 'string' && record.id !== '' ? { id: record.id } : {};
+  const toFilters = (list: unknown) =>
+    asRecords(list)
+      .filter((f) => f.type === 'include' || f.type === 'exclude')
+      .map((f) =>
+        createUrlFilter(f.type as 'include' | 'exclude', {
+          ...id(f),
+          enabled: asBoolean(f.enabled, true),
+          pattern: asString(f.pattern),
+        }),
+      );
   const toRule = (rule: JsonRecord) =>
     createHeaderRule({
       ...id(rule),
@@ -105,15 +115,8 @@ export function sanitizeProfile(
         value: asString(c.value),
       }),
     ),
-    urlFilters: asRecords(raw.urlFilters)
-      .filter((f) => f.type === 'include' || f.type === 'exclude')
-      .map((f) =>
-        createUrlFilter(f.type as 'include' | 'exclude', {
-          ...id(f),
-          enabled: asBoolean(f.enabled, true),
-          pattern: asString(f.pattern),
-        }),
-      ),
+    urlFilters: toFilters(raw.urlFilters),
+    initiatorFilters: toFilters(raw.initiatorFilters),
     redirects: asRecords(raw.redirects).map((r) =>
       createRedirectRule({
         ...id(r),

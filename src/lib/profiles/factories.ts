@@ -72,6 +72,7 @@ export function createProfile(existingCount: number, overrides: Partial<Profile>
     responseHeaders: [],
     cookies: [],
     urlFilters: [],
+    initiatorFilters: [],
     redirects: [],
     resourceTypes: [],
     requestMethods: [],

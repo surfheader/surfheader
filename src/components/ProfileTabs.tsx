@@ -5,6 +5,7 @@ import { REQUEST_METHODS } from '@/lib/profiles/requestMethods';
 import { RESOURCE_TYPES } from '@/lib/profiles/resourceTypes';
 import type { Profile } from '@/lib/profiles/types';
 import { getActiveCookies } from '@/lib/rules/cookies';
+import { getActiveInitiators } from '@/lib/rules/initiators';
 import { getActivePatterns } from '@/lib/rules/urlFilters';
 import { RESPONSE_HEADER_PRESETS, applyPreset, isPresetApplied } from '@/lib/rules/presets';
 import { getActiveRedirects } from '@/lib/rules/redirects';
@@ -12,6 +13,7 @@ import ChipFilter from './ChipFilter';
 import CookieEditor from './CookieEditor';
 import HeaderEditor from './HeaderEditor';
 import HeaderPresetMenu from './HeaderPresetMenu';
+import InitiatorFilterEditor from './InitiatorFilterEditor';
 import RedirectEditor from './RedirectEditor';
 import TabFilter from './TabFilter';
 import TimeLimit from './TimeLimit';
@@ -24,7 +26,10 @@ export interface ProfileTabsProps {
   onChange: (patch: ProfilePatch) => void;
 }
 
-const TABS: { key: ProfileListKey; label: string }[] = [
+/** Lists with their own tab. Initiator filters live on the Filters tab. */
+type TabKey = Exclude<ProfileListKey, 'initiatorFilters'>;
+
+const TABS: { key: TabKey; label: string }[] = [
   { key: 'requestHeaders', label: 'Request' },
   { key: 'responseHeaders', label: 'Response' },
   { key: 'cookies', label: 'Cookies' },
@@ -32,11 +37,13 @@ const TABS: { key: ProfileListKey; label: string }[] = [
   { key: 'urlFilters', label: 'Filters' },
 ];
 
-function activeCount(profile: Profile, key: ProfileListKey): number {
+function activeCount(profile: Profile, key: TabKey): number {
   if (key === 'urlFilters') {
     return (
       getActivePatterns(profile.urlFilters, 'include').length +
       getActivePatterns(profile.urlFilters, 'exclude').length +
+      getActiveInitiators(profile.initiatorFilters, 'include').length +
+      getActiveInitiators(profile.initiatorFilters, 'exclude').length +
       (profile.resourceTypes.length > 0 ? 1 : 0) +
       (profile.requestMethods.length > 0 ? 1 : 0) +
       (profile.tabIds !== null ? 1 : 0) +
@@ -50,7 +57,7 @@ function activeCount(profile: Profile, key: ProfileListKey): number {
 
 /** Tabbed editor for a profile's headers, cookies, redirects, and filters. */
 export default function ProfileTabs({ profile, openTabs, onEditList, onChange }: ProfileTabsProps) {
-  const [activeKey, setActiveKey] = useState<ProfileListKey>('requestHeaders');
+  const [activeKey, setActiveKey] = useState<TabKey>('requestHeaders');
 
   return (
     <section className="relative flex min-h-0 flex-1 flex-col">
@@ -99,6 +106,10 @@ export default function ProfileTabs({ profile, openTabs, onEditList, onChange }:
             <UrlFilterEditor
               filters={profile.urlFilters}
               onEdit={(edit) => onEditList('urlFilters', edit)}
+            />
+            <InitiatorFilterEditor
+              filters={profile.initiatorFilters}
+              onEdit={(edit) => onEditList('initiatorFilters', edit)}
             />
             <ChipFilter
               title="Request types"

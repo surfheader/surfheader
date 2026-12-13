@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { createUrlFilter } from '@/lib/profiles/factories';
 import { addRow, removeRow, updateRow } from '@/lib/profiles/rows';
 import type { UrlFilter, UrlFilterType } from '@/lib/profiles/types';
-import UrlFilterSection from './UrlFilterSection';
+import { isSupportedRegex, isValidUrlPattern } from '@/lib/rules/urlFilters';
+import PatternFilterSection from './PatternFilterSection';
 
 export interface UrlFilterEditorProps {
   filters: UrlFilter[];
@@ -27,7 +28,7 @@ export default function UrlFilterEditor({ filters, onEdit }: UrlFilterEditorProp
 
   return (
     <div className="space-y-5">
-      <UrlFilterSection
+      <PatternFilterSection
         title="Only apply to"
         description={
           <>
@@ -37,7 +38,11 @@ export default function UrlFilterEditor({ filters, onEdit }: UrlFilterEditorProp
             <code className={codeClass}>||api.example.com^</code>.
           </>
         }
+        inputLabel="Include pattern"
+        kindLabel="include filter"
         placeholder="*://localhost:3000/*"
+        isValid={isValidUrlPattern}
+        invalidMessage="Invalid pattern (no spaces or non-ASCII characters): filter is ignored"
         addLabel="+ Add include pattern"
         filters={filters.filter((f) => f.type === 'include')}
         focusFilterId={focusFilterId}
@@ -45,7 +50,7 @@ export default function UrlFilterEditor({ filters, onEdit }: UrlFilterEditorProp
         onChange={change}
         onRemove={remove}
       />
-      <UrlFilterSection
+      <PatternFilterSection
         title="Never apply to"
         description={
           <>
@@ -54,7 +59,11 @@ export default function UrlFilterEditor({ filters, onEdit }: UrlFilterEditorProp
             profiles rank below the selected one).
           </>
         }
+        inputLabel="Exclude regex"
+        kindLabel="exclude filter"
         placeholder="^https://prod\."
+        isValid={isSupportedRegex}
+        invalidMessage="Unsupported regex (no lookarounds or backreferences): filter is ignored"
         addLabel="+ Add exclude regex"
         filters={filters.filter((f) => f.type === 'exclude')}
         focusFilterId={focusFilterId}
