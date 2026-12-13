@@ -38,6 +38,7 @@ describe('appState', () => {
       redirects: [],
       cookies: [],
       requestMethods: [],
+      initiatorFilters: [],
     });
   });
 

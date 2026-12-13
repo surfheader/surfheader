@@ -207,6 +207,35 @@ describe('compileRules with URL filters', () => {
   });
 });
 
+describe('compileRules with initiating sites', () => {
+  it('limits every rule to requests from included sites and skips excluded ones', () => {
+    const profile = profileWith(0, {
+      initiatorFilters: [
+        createUrlFilter('include', { pattern: 'App.example.com' }),
+        createUrlFilter('include', { pattern: 'not a domain' }),
+        createUrlFilter('exclude', { pattern: 'ads.example.com' }),
+      ],
+      redirects: [createRedirectRule({ from: 'https://a.test/', to: 'https://b.test/' })],
+    });
+    const rules = compileRules(stateWith([profile]));
+
+    expect(rules).toHaveLength(2);
+    for (const rule of rules) {
+      expect(rule.condition.initiatorDomains).toEqual(['app.example.com']);
+      expect(rule.condition.excludedInitiatorDomains).toEqual(['ads.example.com']);
+    }
+  });
+
+  it('leaves initiators out when none apply', () => {
+    const profile = profileWith(0, {
+      initiatorFilters: [createUrlFilter('include', { pattern: 'a.test', enabled: false })],
+    });
+    const [rule] = compileRules(stateWith([profile]));
+    expect(rule!.condition).not.toHaveProperty('initiatorDomains');
+    expect(rule!.condition).not.toHaveProperty('excludedInitiatorDomains');
+  });
+});
+
 describe('compileRules with request methods', () => {
   it('limits every rule, including excludes and redirects, to the chosen methods', () => {
     const profile = profileWith(0, {

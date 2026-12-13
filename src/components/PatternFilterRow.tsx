@@ -1,33 +1,39 @@
 import { X } from 'lucide-react';
 import type { RowPatch } from '@/lib/profiles/rows';
 import type { UrlFilter } from '@/lib/profiles/types';
-import { isValidUrlFilterPattern } from '@/lib/rules/urlFilters';
 import Chip from './Chip';
 import IconButton from './IconButton';
 import Switch from './Switch';
 
-export interface UrlFilterRowProps {
+export interface PatternFilterRowProps {
   filter: UrlFilter;
+  /** Accessible name of the text field, e.g. "Include pattern". */
+  inputLabel: string;
+  /** Names the row for its switch, e.g. "include filter" → "Enable include filter a.test". */
+  kindLabel: string;
   placeholder: string;
+  isValid: (pattern: string) => boolean;
+  /** Shown when the pattern isn't valid. */
+  invalidMessage: string;
   autoFocus?: boolean;
   onChange: (patch: RowPatch<UrlFilter>) => void;
   onRemove: () => void;
 }
 
-const INVALID_MESSAGE = {
-  include: 'Invalid pattern (no spaces or non-ASCII characters): filter is ignored',
-  exclude: 'Unsupported regex (no lookarounds or backreferences): filter is ignored',
-} as const;
-
-export default function UrlFilterRow({
+/** One include or exclude entry: an on/off switch, the pattern, and a remove button. */
+export default function PatternFilterRow({
   filter,
+  inputLabel,
+  kindLabel,
   placeholder,
+  isValid,
+  invalidMessage,
   autoFocus,
   onChange,
   onRemove,
-}: UrlFilterRowProps) {
+}: PatternFilterRowProps) {
   const pattern = filter.pattern.trim();
-  const invalid = pattern !== '' && !isValidUrlFilterPattern(filter.type, pattern);
+  const invalid = pattern !== '' && !isValid(pattern);
 
   return (
     <li
@@ -39,10 +45,10 @@ export default function UrlFilterRow({
         <Switch
           checked={filter.enabled}
           onChange={(enabled) => onChange({ enabled })}
-          label={`Enable ${filter.type} filter ${pattern}`.trim()}
+          label={`Enable ${kindLabel} ${pattern}`.trim()}
         />
         <input
-          aria-label={filter.type === 'include' ? 'Include pattern' : 'Exclude regex'}
+          aria-label={inputLabel}
           value={filter.pattern}
           onChange={(e) => onChange({ pattern: e.target.value })}
           placeholder={placeholder}
@@ -61,7 +67,7 @@ export default function UrlFilterRow({
       </div>
       {invalid && (
         <div className="pr-1.5 pb-1.5 pl-12">
-          <Chip tone="warn">{INVALID_MESSAGE[filter.type]}</Chip>
+          <Chip tone="warn">{invalidMessage}</Chip>
         </div>
       )}
     </li>

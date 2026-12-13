@@ -71,6 +71,12 @@ export interface Profile {
   responseHeaders: HeaderRule[];
   cookies: CookieRule[];
   urlFilters: UrlFilter[];
+  /**
+   * Sites whose requests this profile applies to (`include`) or skips
+   * (`exclude`), by the initiator's domain and its subdomains. Each `pattern`
+   * is a domain. With no includes, requests from any site match.
+   */
+  initiatorFilters: UrlFilter[];
   redirects: RedirectRule[];
   /** Request types this profile applies to. Empty means every type. */
   resourceTypes: ResourceType[];

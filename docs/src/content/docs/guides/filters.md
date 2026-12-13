@@ -1,6 +1,6 @@
 ---
 title: Filters
-description: Limit a profile to certain URLs, request types, request methods, tabs, or a time window.
+description: Limit a profile to certain URLs, sites making the request, request types, request methods, tabs, or a time window.
 sidebar:
   order: 5
 ---
@@ -42,9 +42,26 @@ Choose **+ Add exclude regex** to skip URLs that match a regular expression, suc
 Because of how browsers apply rules, a URL that matches an exclude skips this profile **and every lower-priority profile**. Always-on profiles rank below the selected one, so an exclude in the selected profile also stops always-on profiles for that URL.
 :::
 
-Excludes only apply within the profile's request types, request methods, and tabs.
+Excludes only apply within the profile's other filters, such as its request types and tabs.
 
 Redirects follow every filter except include patterns. See [Redirects and filters](/surfheader/guides/redirects/#redirects-and-filters).
+
+## Requests from sites
+
+![Only requests from app.example.com, with no excluded sites](../../../assets/screenshots/filters-sites.png)
+
+These filters look at which site made a request, not where it's going. For example, limit a profile to requests from `app.example.com` to change the API calls that app makes, but not the same API's calls from other sites.
+
+- Under **Only requests from**, choose **+ Add site** and enter a domain, such as `app.example.com`. With several, a request only needs to come from one. With none, requests from any site match.
+- Under **Never requests from**, choose **+ Add excluded site** to skip requests that a site makes.
+
+A domain also covers its subdomains, so `example.com` includes `app.example.com`. Enter just the domain, without `https://`, a port, or a path. An invalid domain is marked with a warning and ignored.
+
+Unlike exclude regexes, an excluded site only skips this profile. Other profiles still apply to its requests.
+
+:::note
+A page you open yourself, by typing its address or using a bookmark, wasn't requested by a site, so it never matches **Only requests from**. The requests that page then makes come from its site.
+:::
 
 ## Request types
 
