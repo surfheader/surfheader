@@ -9,7 +9,7 @@ SurfHeader is a clean-room alternative to header-modifier extensions such as Mod
 
 ## Principles
 
-- **No network access.** The extension never makes its own network requests: no telemetry, no remote profile sync, no remote code.
+- **No network access.** The extension never makes its own network requests: no telemetry, no SurfHeader servers, no remote code. Optional profile sync goes through the browser's own sync.
 - **No external control.** No website can message or configure the extension.
 - **Declarative only.** Header changes are applied through the browser's `declarativeNetRequest` API, so the extension never reads your traffic.
 - **Minimal permissions.** Only what header modification requires.

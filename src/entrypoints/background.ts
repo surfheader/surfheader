@@ -8,10 +8,18 @@ import { appState, updateAppState } from '@/lib/profiles/storage';
 import { pruneTabIds } from '@/lib/profiles/tabFilter';
 import type { AppState } from '@/lib/profiles/types';
 import { compileRules, getNextExpiry } from '@/lib/rules/compile';
+import { createSyncEngine, type SyncArea } from '@/lib/sync/engine';
+import { handleSyncRequest, isSyncRequest } from '@/lib/sync/messages';
 
 const PAUSE_MENU_ID = 'toggle-pause';
 const TOGGLE_PAUSE_COMMAND = 'toggle-pause';
 const EXPIRY_ALARM = 'profile-expiry';
+/**
+ * How long edits settle before they're pushed to synced storage. Browsers limit
+ * sync writes (Chrome: 120 a minute, 1,800 an hour), so typing mustn't write on
+ * every keystroke.
+ */
+const PUSH_DELAY_MS = 3000;
 
 // The browser typings model rule fields as enums; our compiler emits the
 // equivalent string values, so this cast only bridges the type declarations.
@@ -73,10 +81,28 @@ function setPaused(paused: boolean): Promise<AppState> {
 
 export default defineBackground(() => {
   const scheduleSync = createLatestRunner(sync);
+  const profileSync = createSyncEngine(browser.storage.sync as SyncArea);
+  let pushTimer: ReturnType<typeof setTimeout> | undefined;
+  const schedulePush = () => {
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(() => void profileSync.run(), PUSH_DELAY_MS);
+  };
 
   // Listeners are registered synchronously so events that wake the
   // background (shortcuts, menu clicks) are never missed.
-  appState.watch((state) => void scheduleSync(state));
+  appState.watch((state) => {
+    void scheduleSync(state);
+    schedulePush();
+  });
+  // Changes from other devices (and echoes of our own writes, which are no-ops).
+  browser.storage.onChanged.addListener((_changes, area) => {
+    if (area === 'sync') void profileSync.run();
+  });
+  browser.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    if (!isSyncRequest(message)) return undefined;
+    void handleSyncRequest(profileSync, message).then(sendResponse);
+    return true;
+  });
   // Granting or revoking site access (in the popup or browser settings) changes the badge.
   watchPermissions(browserPermissions, () => void appState.getValue().then(scheduleSync));
 
@@ -109,4 +135,6 @@ export default defineBackground(() => {
 
   // Session rules don't survive a browser restart, so re-apply on startup.
   void pruneClosedTabs().finally(() => void appState.getValue().then(scheduleSync));
+  // Catch up on changes from other devices made while this browser was closed.
+  void profileSync.run();
 });

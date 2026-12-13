@@ -3,13 +3,19 @@ title: Privacy policy
 description: SurfHeader collects no data. Everything you set up stays in your browser.
 ---
 
-_Last updated: December 10, 2026_
+_Last updated: December 12, 2026_
 
-SurfHeader does not collect, store, or share any personal data. It has no accounts, no sync, no analytics or telemetry, and no ads.
+SurfHeader does not collect, store, or share any personal data. It has no SurfHeader accounts or servers, no analytics or telemetry, and no ads.
 
 ## What stays on your device
 
-Your profiles (headers, cookies, redirects, and filters) and your settings, such as the theme, are saved in your browser's local extension storage. They never leave your device unless you export them yourself. Uninstalling SurfHeader deletes them.
+Your profiles (headers, cookies, redirects, and filters) and your settings, such as the theme, are saved in your browser's local extension storage. They never leave your device unless you export them yourself or turn on sync. Uninstalling SurfHeader deletes them from this device.
+
+## Sync
+
+Sync is off unless you turn it on in **Settings**. When it's on, SurfHeader saves your profiles in your browser's sync storage, and **the browser** carries them to your other devices through your Firefox or Google account, under Mozilla's or Google's privacy policy. SurfHeader has no server of its own, so they're never sent anywhere else. Always on, tab limits, time limits, and settings such as the theme stay on each device.
+
+Turning sync off stops it on that device. Profiles already synced stay in your browser's sync storage for your other devices.
 
 ## Network requests
 
@@ -26,7 +32,7 @@ Those checks are made by the browser, not by SurfHeader, and are covered by the 
 
 - **Access to all websites:** lets your rules apply to whichever sites you choose. SurfHeader doesn't read page content.
 - **Open tabs:** when you limit a profile to certain tabs, SurfHeader lists your open tabs' titles and addresses so you can pick them. It only uses them on screen and doesn't save them. It keeps only the chosen tabs' numeric IDs, and only until those tabs close.
-- **Storage:** saves your profiles and settings locally.
+- **Storage:** saves your profiles and settings locally, and in your browser's sync storage if you turn on sync.
 - **Alarms and context menus:** turn profiles off when a time limit runs out, and add the **Pause header changes** menu item.
 
 ## Import and export

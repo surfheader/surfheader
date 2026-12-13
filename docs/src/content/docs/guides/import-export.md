@@ -7,7 +7,9 @@ sidebar:
 
 Import and export live in **Settings**. Choose the **Settings** icon at the bottom of the profile sidebar to open them.
 
-![Settings with appearance, import, and export sections](../../../assets/screenshots/settings.png)
+![Settings with appearance, sync, import, and export sections](../../../assets/screenshots/settings.png)
+
+To keep profiles in step between browsers automatically, use [sync](/surfheader/guides/sync/) instead.
 
 ## Export your profiles
 

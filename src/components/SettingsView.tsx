@@ -1,4 +1,5 @@
 import { X } from 'lucide-react';
+import type { ReactNode } from 'react';
 import type { Profile } from '@/lib/profiles/types';
 import type { ThemePreference } from '@/lib/settings/theme';
 import ExportPanel from './ExportPanel';
@@ -12,17 +13,20 @@ export interface SettingsViewProps {
   onThemeChange: (theme: ThemePreference) => void;
   onImport: (profiles: Profile[]) => void;
   onClose: () => void;
+  /** The sync controls, shown in their own section. */
+  sync?: ReactNode;
 }
 
 const sectionTitleClass = 'text-xs font-semibold text-slate-700 dark:text-slate-200';
 
-/** App-level settings: appearance, and importing and exporting profiles. */
+/** App-level settings: appearance, sync, and importing and exporting profiles. */
 export default function SettingsView({
   profiles,
   theme,
   onThemeChange,
   onImport,
   onClose,
+  sync,
 }: SettingsViewProps) {
   return (
     <section aria-labelledby="settings-title" className="flex min-h-0 flex-1 flex-col">
@@ -41,6 +45,14 @@ export default function SettingsView({
           </h3>
           <ThemePicker value={theme} onChange={onThemeChange} />
         </section>
+        {sync && (
+          <section aria-labelledby="sync-title" className="space-y-2">
+            <h3 id="sync-title" className={sectionTitleClass}>
+              Sync
+            </h3>
+            {sync}
+          </section>
+        )}
         <section aria-labelledby="import-title" className="space-y-2">
           <h3 id="import-title" className={sectionTitleClass}>
             Import profiles

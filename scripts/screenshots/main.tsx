@@ -7,12 +7,19 @@ import App from '@/components/App';
 import type { PermissionsApi } from '@/lib/permissions/hostAccess';
 import { appState } from '@/lib/profiles/storage';
 import { settings } from '@/lib/settings/storage';
+import { FakeSyncClient } from '@/lib/sync/fakeSyncClient';
+import { DEFAULT_SYNC_STATE } from '@/lib/sync/state';
 import type { TabsApi } from '@/lib/tabs/tabsApi';
 import { createDemoState, DEMO_TABS } from './fixtures';
 
-// Query options: `?theme=dark`, `?layout=page`, `?access=missing`.
+// Query options: `?theme=dark`, `?layout=page`, `?access=missing`, `?sync=on`.
 const params = new URLSearchParams(location.search);
 const hasAccess = params.get('access') !== 'missing';
+const sync = new FakeSyncClient(
+  params.get('sync') === 'on'
+    ? { ...DEFAULT_SYNC_STATE, enabled: true, syncedAt: Date.now() - 2 * 60_000 }
+    : DEFAULT_SYNC_STATE,
+);
 
 const noopEvent = { addListener() {}, removeListener() {} };
 const permissions: PermissionsApi = {
@@ -35,6 +42,7 @@ createRoot(root).render(
       layout={params.get('layout') === 'page' ? 'page' : 'popup'}
       permissions={permissions}
       tabs={tabs}
+      sync={sync}
       onOpenFullPage={() => {}}
     />
   </StrictMode>,

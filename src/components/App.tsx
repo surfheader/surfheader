@@ -4,6 +4,7 @@ import AppContent from '@/components/AppContent';
 import IconButton from '@/components/IconButton';
 import { browserPermissions } from '@/lib/permissions/browserPermissions';
 import type { PermissionsApi } from '@/lib/permissions/hostAccess';
+import { browserSyncClient, type SyncClient } from '@/lib/sync/syncClient';
 import { browserTabs } from '@/lib/tabs/browserTabs';
 import type { TabsApi } from '@/lib/tabs/tabsApi';
 
@@ -14,6 +15,8 @@ export interface AppProps {
   permissions?: PermissionsApi;
   /** Injectable for tests; the real browser tabs API by default. */
   tabs?: TabsApi;
+  /** Injectable for tests; talks to the background's profile sync by default. */
+  sync?: SyncClient;
   /** Injectable for tests; opens the full-page view and closes the popup by default. */
   onOpenFullPage?: () => void;
 }
@@ -29,6 +32,7 @@ export default function App({
   layout = 'popup',
   permissions = browserPermissions,
   tabs = browserTabs,
+  sync = browserSyncClient,
   onOpenFullPage = () => void openFullPage(),
 }: AppProps) {
   if (layout === 'page') {
@@ -37,7 +41,7 @@ export default function App({
         <div
           className={`${surfaceClass} h-full w-full max-w-5xl overflow-hidden rounded-xl border border-slate-200 shadow-sm dark:border-slate-800`}
         >
-          <AppContent permissions={permissions} tabs={tabs} />
+          <AppContent permissions={permissions} tabs={tabs} sync={sync} />
         </div>
       </div>
     );
@@ -48,6 +52,7 @@ export default function App({
       <AppContent
         permissions={permissions}
         tabs={tabs}
+        sync={sync}
         sidebarActions={
           <IconButton label="Open in tab" onClick={onOpenFullPage}>
             <ExternalLink aria-hidden size={16} />
