@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.4.0](https://github.com/surfheader/surfheader/compare/v0.3.0...v0.4.0) (2026-12-13)
+
+
+### Features
+
+* Ask which version to keep when a profile changes on two devices ([#62](https://github.com/surfheader/surfheader/issues/62)) ([a16927e](https://github.com/surfheader/surfheader/commit/a16927e2ceda883f7b1727fcc49f44b6357a3a1a))
+* Limit profiles to request methods ([#58](https://github.com/surfheader/surfheader/issues/58)) ([4c28313](https://github.com/surfheader/surfheader/commit/4c28313ea0b36f7afdfc1d4f83f724e700d3b9ce))
+* Limit profiles to requests from certain sites ([#63](https://github.com/surfheader/surfheader/issues/63)) ([37b9021](https://github.com/surfheader/surfheader/commit/37b9021846be79a8b161c5e0ae39494664c97bed))
+* Sync profiles across devices with browser storage ([#60](https://github.com/surfheader/surfheader/issues/60)) ([80fce65](https://github.com/surfheader/surfheader/commit/80fce657edab8ddbe7d05854eb41e17122a755e8))
+
 ## [0.3.0](https://github.com/surfheader/surfheader/compare/v0.2.0...v0.3.0) (2026-12-07)
 
 
