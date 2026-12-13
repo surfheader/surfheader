@@ -147,12 +147,6 @@ export default function SyncPanel({ client, profiles }: SyncPanelProps) {
               “{nameOf(id)}” is too big to sync. Shorten its values or remove some rows.
             </p>
           ))}
-          {state.conflicts.map(({ profileId }) => (
-            <p key={profileId} className={warningClass}>
-              “{nameOf(profileId)}” changed here and on another device, so it won&apos;t sync for
-              now.
-            </p>
-          ))}
         </div>
       )}
     </div>

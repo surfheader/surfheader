@@ -86,6 +86,29 @@ describe('createSyncEngine', () => {
     expect(area.items.size).toBe(2);
   });
 
+  it('holds a conflict until it is resolved', async () => {
+    const area = new MemoryArea();
+    const [one] = await seed('One');
+    const engine = createSyncEngine(area);
+    await engine.enable('keep-here');
+
+    // Another device renames it while this one renames it too.
+    const key = profileKey(one!.id);
+    const entry = area.items.get(key) as { profile: Record<string, unknown> };
+    area.items.set(key, { rev: 'other', profile: { ...entry.profile, name: 'Theirs' } });
+    const state = await appState.getValue();
+    await appState.setValue({ ...state, profiles: [{ ...state.profiles[0]!, name: 'Mine' }] });
+    await engine.run();
+
+    expect((await syncState.getValue()).conflicts).toEqual([
+      { profileId: one!.id, name: 'Mine', kind: 'edited' },
+    ]);
+
+    await engine.resolve(one!.id, 'use-synced');
+    expect((await appState.getValue()).profiles[0]!.name).toBe('Theirs');
+    expect((await syncState.getValue()).conflicts).toEqual([]);
+  });
+
   it('turns off without touching profiles or synced storage', async () => {
     const area = new MemoryArea();
     await seed('One');

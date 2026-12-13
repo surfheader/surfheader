@@ -8,6 +8,7 @@ function engine(overrides: Partial<SyncEngine> = {}): SyncEngine {
     countSyncedProfiles: vi.fn(async () => 2),
     enable: vi.fn(async () => undefined),
     disable: vi.fn(async () => undefined),
+    resolve: vi.fn(async () => undefined),
     ...overrides,
   };
 }
@@ -28,6 +29,8 @@ describe('sync messages', () => {
     expect(e.enable).toHaveBeenCalledWith('use-synced');
     await handleSyncRequest(e, { type: 'sync:disable' });
     expect(e.disable).toHaveBeenCalled();
+    await handleSyncRequest(e, { type: 'sync:resolve', profileId: 'p1', choice: 'keep-here' });
+    expect(e.resolve).toHaveBeenCalledWith('p1', 'keep-here');
   });
 
   it('reports failures instead of throwing', async () => {

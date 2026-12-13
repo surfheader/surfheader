@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { useAppState } from '@/hooks/useAppState';
 import { useHostAccess } from '@/hooks/useHostAccess';
 import { useOpenTabs } from '@/hooks/useOpenTabs';
+import { useSync } from '@/hooks/useSync';
 import { useTheme } from '@/hooks/useTheme';
 import type { PermissionsApi } from '@/lib/permissions/hostAccess';
 import type { SyncClient } from '@/lib/sync/syncClient';
@@ -27,6 +28,7 @@ import ProfileSidebar from './ProfileSidebar';
 import ProfileTabs from './ProfileTabs';
 import SettingsView from './SettingsView';
 import StatusMessage from './StatusMessage';
+import SyncConflictBanner from './SyncConflictBanner';
 import SyncPanel from './SyncPanel';
 
 export interface AppContentProps {
@@ -48,6 +50,7 @@ export default function AppContent({ permissions, tabs, sync, sidebarActions }: 
   const access = useHostAccess(permissions);
   const theme = useTheme();
   const openTabs = useOpenTabs(tabs);
+  const syncState = useSync(sync);
   const [view, setView] = useState<View>('profile');
 
   if (app.status === 'loading') {
@@ -100,6 +103,12 @@ export default function AppContent({ permissions, tabs, sync, sidebarActions }: 
         </header>
         {(access.status === 'missing' || access.status === 'error') && (
           <HostAccessBanner onGrant={() => void access.request()} error={access.error} />
+        )}
+        {syncState?.enabled && (
+          <SyncConflictBanner
+            conflicts={syncState.conflicts}
+            onResolve={(profileId, choice) => sync.resolve(profileId, choice)}
+          />
         )}
         {settingsOpen ? (
           <SettingsView

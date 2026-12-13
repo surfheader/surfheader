@@ -12,13 +12,20 @@ import { DEFAULT_SYNC_STATE } from '@/lib/sync/state';
 import type { TabsApi } from '@/lib/tabs/tabsApi';
 import { createDemoState, DEMO_TABS } from './fixtures';
 
-// Query options: `?theme=dark`, `?layout=page`, `?access=missing`, `?sync=on`.
+// Query options: `?theme=dark`, `?layout=page`, `?access=missing`, `?sync=on`, `?sync=conflict`.
 const params = new URLSearchParams(location.search);
 const hasAccess = params.get('access') !== 'missing';
+const demo = createDemoState();
+const synced = { ...DEFAULT_SYNC_STATE, enabled: true, syncedAt: Date.now() - 2 * 60_000 };
 const sync = new FakeSyncClient(
   params.get('sync') === 'on'
-    ? { ...DEFAULT_SYNC_STATE, enabled: true, syncedAt: Date.now() - 2 * 60_000 }
-    : DEFAULT_SYNC_STATE,
+    ? synced
+    : params.get('sync') === 'conflict'
+      ? {
+          ...synced,
+          conflicts: [{ profileId: demo.profiles[1]!.id, name: 'Staging', kind: 'edited' }],
+        }
+      : DEFAULT_SYNC_STATE,
 );
 
 const noopEvent = { addListener() {}, removeListener() {} };
@@ -30,7 +37,7 @@ const permissions: PermissionsApi = {
 };
 const tabs: TabsApi = { list: async () => DEMO_TABS, watch: () => () => {} };
 
-await appState.setValue(createDemoState());
+await appState.setValue(demo);
 await settings.setValue({ theme: params.get('theme') === 'dark' ? 'dark' : 'light' });
 
 const root = document.getElementById('root');

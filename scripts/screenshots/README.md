@@ -12,6 +12,7 @@ Query options:
 - `?layout=page` for the full-page view (the popup by default)
 - `?access=missing` to show the site access banner
 - `?sync=on` to show sync turned on
+- `?sync=conflict` to show a sync conflict
 
 Reloading resets the demo data. Transitions are turned off so screenshots show final states.
 
@@ -29,3 +30,4 @@ Capture the `#root` element (the popup is 640 × 520) at 2× and save it to `doc
 | `settings.png`              | **Settings**                                   |
 | `site-access.png`           | `?access=missing`                              |
 | `sync.png`                  | `?sync=on`, **Settings**, top                  |
+| `sync-conflict.png`         | `?sync=conflict`                               |

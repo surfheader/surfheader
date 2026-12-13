@@ -83,19 +83,17 @@ describe('SyncPanel', () => {
     expect(toggle().getAttribute('aria-checked')).toBe('false');
   });
 
-  it('shows sync errors, oversized profiles, and conflicts by name', async () => {
+  it('shows sync errors and oversized profiles by name', async () => {
     const client = new FakeSyncClient({
       ...DEFAULT_SYNC_STATE,
       enabled: true,
       error: 'QUOTA_BYTES quota exceeded',
       tooLarge: [profiles[1]!.id],
-      conflicts: [{ profileId: profiles[0]!.id, kind: 'edited' }],
     });
     setup(client);
 
     expect(await screen.findByText(/Couldn't sync: QUOTA_BYTES quota exceeded/)).toBeTruthy();
     expect(screen.getByText(/“Huge” is too big to sync/)).toBeTruthy();
-    expect(screen.getByText(/“Local API” changed here and on another device/)).toBeTruthy();
   });
 
   it('follows changes from the background', async () => {
