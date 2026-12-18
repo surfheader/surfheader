@@ -2,8 +2,10 @@ import type { browser } from 'wxt/browser';
 import { test as base, chromium, expect, type BrowserContext, type Worker } from '@playwright/test';
 import path from 'node:path';
 import { createProfile } from '../src/lib/profiles/factories';
+import { APP_STATE_VERSION } from '../src/lib/profiles/appStateVersion';
 import type { AppState, Profile } from '../src/lib/profiles/types';
 import { compileRules } from '../src/lib/rules/compile';
+import { stableStringify } from '../src/lib/sync/hash';
 import { startServer, type TestServer } from './server';
 
 // The extension service worker's API. Only used inside `background.evaluate()`
@@ -11,9 +13,6 @@ import { startServer, type TestServer } from './server';
 declare const chrome: typeof browser;
 
 const EXTENSION_PATH = path.resolve(import.meta.dirname, '../.output/chrome-mv3');
-
-/** Must match the `version` of `appState` in src/lib/profiles/storage.ts, or migrations rerun. */
-const APP_STATE_VERSION = 6;
 
 interface Fixtures {
   context: BrowserContext;
@@ -53,6 +52,19 @@ export const test = base.extend<Fixtures>({
       const state: AppState = { profiles, selectedProfileId: profiles[0]!.id, paused };
       const expected = compileRules(state);
 
+      // On first start the background saves a default state. Wait for it, or
+      // it can overwrite the state saved below.
+      await expect
+        .poll(
+          () =>
+            background.evaluate(async () => {
+              const saved = await chrome.storage.local.get(['appState', 'appState$']);
+              return 'appState' in saved && 'appState$' in saved;
+            }),
+          { message: 'the background did not save its default state' },
+        )
+        .toBe(true);
+
       await background.evaluate(
         async ({ state, version }) => {
           // Clear first so the wait below can't pass on the previous state's rules.
@@ -65,14 +77,16 @@ export const test = base.extend<Fixtures>({
         { state, version: APP_STATE_VERSION },
       );
 
-      // If Chrome rejects the rules, the badge title carries the error.
+      // Compare the rules themselves, not just how many, so rules left from a
+      // stale state can't pass. If Chrome rejects the rules, the badge title
+      // carries the error.
       await expect
         .poll(
           async () => {
             const rules = await background.evaluate(() =>
               chrome.declarativeNetRequest.getSessionRules(),
             );
-            if (rules.length === expected.length) return 'applied';
+            if (stableStringify(rules) === stableStringify(expected)) return 'applied';
             return background.evaluate(() => chrome.action.getTitle({}));
           },
           { message: 'session rules were not applied' },
