@@ -2,7 +2,7 @@
   "name": "surfheader",
   "description": "Modify HTTP request and response headers for local development",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@10.15.0",
