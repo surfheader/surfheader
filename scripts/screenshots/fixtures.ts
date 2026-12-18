@@ -54,6 +54,7 @@ export function createDemoState(): AppState {
     ],
     resourceTypes: ['main_frame', 'xmlhttprequest'],
     tabIds: [101],
+    windowIds: [2],
     activeUntil: Date.now() + 2 * 60 * 60 * 1000,
   });
   const staging = createProfile(1, {
@@ -73,4 +74,9 @@ export const DEMO_TABS: OpenTabs = {
     { id: 102, title: 'API docs' },
     { id: 103, title: 'Pull request #42' },
   ],
+  windows: [
+    { id: 1, title: 'Dashboard · localhost:3000', tabCount: 2 },
+    { id: 2, title: 'Pull request #42', tabCount: 1 },
+  ],
+  currentWindowId: 1,
 };

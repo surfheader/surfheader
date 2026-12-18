@@ -57,6 +57,7 @@ export function duplicateProfile(state: AppState, id: string): AppState {
     resourceTypes: [...original.resourceTypes],
     requestMethods: [...original.requestMethods],
     tabIds: original.tabIds && [...original.tabIds],
+    windowIds: [...original.windowIds],
   };
 
   const profiles = [...state.profiles];

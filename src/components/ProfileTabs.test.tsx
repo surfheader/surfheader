@@ -16,6 +16,11 @@ const OPEN_TABS: OpenTabsState = {
     { id: 13, title: 'Staging' },
   ],
   activeTabId: 11,
+  windows: [
+    { id: 1, title: 'Local app', tabCount: 2 },
+    { id: 2, title: 'Staging', tabCount: 1 },
+  ],
+  currentWindowId: 1,
 };
 
 function Harness({ initial, openTabs }: { initial: Profile; openTabs: OpenTabsState }) {
@@ -318,10 +323,12 @@ describe('ProfileTabs: filters', () => {
   it('limits the profile to this tab and other open tabs', async () => {
     const user = setup();
     await openFilters(user);
-    const tabs = screen.getByRole('region', { name: 'Tabs' });
+    const tabs = screen.getByRole('region', { name: 'Tabs and windows' });
     expect(within(tabs).getByText(/Applies in every tab/)).toBeTruthy();
 
-    await user.click(within(tabs).getByRole('switch', { name: 'Only apply to chosen tabs' }));
+    await user.click(
+      within(tabs).getByRole('switch', { name: 'Only apply to chosen tabs and windows' }),
+    );
     expect(within(tabs).getByText('Local app')).toBeTruthy();
     expect(within(tabs).getByText('This tab')).toBeTruthy();
     expect(within(tabs).queryByRole('button', { name: '+ Add this tab' })).toBeNull();
@@ -342,7 +349,7 @@ describe('ProfileTabs: filters', () => {
   it('warns when no tabs are chosen and re-adds this tab', async () => {
     const user = setup([], { tabIds: [] });
     await openFilters(user);
-    const tabs = screen.getByRole('region', { name: 'Tabs' });
+    const tabs = screen.getByRole('region', { name: 'Tabs and windows' });
     expect(within(tabs).getByText(/doesn't apply anywhere/)).toBeTruthy();
 
     await user.click(within(tabs).getByRole('button', { name: '+ Add this tab' }));
@@ -355,12 +362,50 @@ describe('ProfileTabs: filters', () => {
   it('turns the tab limit off again', async () => {
     const user = setup([], { tabIds: [12] });
     await openFilters(user);
-    const tabs = screen.getByRole('region', { name: 'Tabs' });
+    const tabs = screen.getByRole('region', { name: 'Tabs and windows' });
     expect(within(tabs).getByText('API docs')).toBeTruthy();
 
-    await user.click(within(tabs).getByRole('switch', { name: 'Only apply to chosen tabs' }));
+    await user.click(
+      within(tabs).getByRole('switch', { name: 'Only apply to chosen tabs and windows' }),
+    );
     expect(within(tabs).getByText(/Applies in every tab/)).toBeTruthy();
     expect(within(tabs).queryByRole('listitem')).toBeNull();
+  });
+
+  it('limits the profile to windows, and clears them when the limit is turned off', async () => {
+    const user = setup([], { tabIds: [] });
+    await openFilters(user);
+    const section = screen.getByRole('region', { name: 'Tabs and windows' });
+
+    await user.click(within(section).getByRole('button', { name: '+ Add this window' }));
+    expect(within(section).getByText('Local app · 2 tabs')).toBeTruthy();
+    expect(within(section).getByText('This window')).toBeTruthy();
+    expect(within(section).getByText(/including tabs opened in these windows later/)).toBeTruthy();
+    expect(within(section).queryByRole('button', { name: '+ Add this window' })).toBeNull();
+
+    await user.click(within(section).getByRole('button', { name: '+ Add another window' }));
+    const menu = await screen.findByRole('menu');
+    await user.click(within(menu).getByRole('menuitem', { name: 'Staging · 1 tab' }));
+    expect(within(section).getAllByRole('button', { name: 'Remove window' })).toHaveLength(2);
+    expect(within(section).getByRole('button', { name: '+ Add another window' })).toHaveProperty(
+      'disabled',
+      true,
+    );
+
+    await user.click(
+      within(section).getByRole('switch', { name: 'Only apply to chosen tabs and windows' }),
+    );
+    await user.click(
+      within(section).getByRole('switch', { name: 'Only apply to chosen tabs and windows' }),
+    );
+    expect(within(section).queryByRole('button', { name: 'Remove window' })).toBeNull();
+  });
+
+  it('offers only tabs where the browser has no windows', async () => {
+    const user = setup([], { tabIds: [] }, { ...OPEN_TABS, windows: null });
+    await openFilters(user);
+    const section = screen.getByRole('region', { name: 'Tabs' });
+    expect(within(section).queryByRole('button', { name: /window/ })).toBeNull();
   });
 
   it('shows when tabs could not be listed', async () => {

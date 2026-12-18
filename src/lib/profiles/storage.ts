@@ -52,6 +52,11 @@ export const appState = storage.defineItem<AppState>('local:appState', {
       ...state,
       profiles: state.profiles.map((profile) => ({ ...profile, setCookies: [] })),
     }),
+    // v10: tab-limited profiles can include whole windows.
+    10: (state: AppState) => ({
+      ...state,
+      profiles: state.profiles.map((profile) => ({ ...profile, windowIds: [] })),
+    }),
   },
 });
 

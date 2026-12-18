@@ -108,10 +108,17 @@ export interface Profile {
   requestMethods: RequestMethod[];
   /**
    * Tabs this profile is limited to, or `null` for every tab. Tab ids only last
-   * for a browser session, so closed tabs are pruned; an empty list means the
-   * profile applies nowhere until a tab is added.
+   * for a browser session, so closed tabs are pruned. When limited, the profile
+   * also applies to every tab in `windowIds`; with neither, it applies nowhere
+   * until a tab or window is added.
    */
   tabIds: number[] | null;
+  /**
+   * Windows whose tabs this profile applies to, when it's limited to tabs
+   * (`tabIds` isn't `null`). Window ids only last for a browser session, so
+   * closed windows are pruned.
+   */
+  windowIds: number[];
   /**
    * When this profile turns off (epoch ms), or `null` for no time limit. Once
    * the time passes the profile applies nowhere until the limit is changed.

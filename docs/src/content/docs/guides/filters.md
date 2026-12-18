@@ -81,23 +81,29 @@ The available methods are **GET**, **POST**, **PUT**, **PATCH**, **DELETE**, **H
 A browser sends an **OPTIONS** preflight before some cross-origin requests. If you limit a profile to **PUT**, its headers don't reach that preflight. Add **OPTIONS** too if the server needs them there.
 :::
 
-## Tabs
+## Tabs and windows
 
-Turn on **Tabs** to limit the profile to tabs you choose. It starts with the current tab. Then:
+Turn on **Tabs and windows** to limit the profile to tabs and windows you choose. It starts with the current tab. Then:
 
 - Choose **+ Add this tab** to add the current tab.
 - Choose **+ Add another tab** to pick from your open tabs.
-- Choose the **×** next to a tab to remove it.
+- Choose **+ Add this window** to add the window SurfHeader is open in.
+- Choose **+ Add another window** to pick from your open windows. Each is named after its current tab, with its number of tabs.
+- Choose the **×** next to a tab or window to remove it.
 
-Closed tabs are removed from the list automatically. Browsers don't keep tab identities across restarts, so the list is cleared when you restart the browser.
+A window covers every tab in it, including tabs you open or move into it later, and stops covering tabs you move out. A tab opened in the window can miss its very first request while SurfHeader catches up.
+
+Closed tabs and windows are removed from the list automatically. Browsers don't keep tab or window identities across restarts, so the list is cleared when you restart the browser.
+
+Firefox for Android has no windows, so there you can only choose tabs, under **Tabs**.
 
 :::note
-With **Tabs** on and no tabs in the list, the profile doesn't apply anywhere. Turn **Tabs** off to apply it in every tab again.
+With **Tabs and windows** on and nothing in the list, the profile doesn't apply anywhere. Turn it off to apply the profile in every tab again.
 :::
 
 ## Time limit
 
-![The profile limited to one tab, and time limit turned on, with presets and a date and time picker](../../../assets/screenshots/filters-tabs-time.png)
+![The profile limited to one window and one tab, and time limit turned on, with presets and a date and time picker](../../../assets/screenshots/filters-tabs-time.png)
 
 Turn on **Time limit** to switch the profile off automatically. It starts at one hour. Choose a preset (**15 min**, **1 hour**, **4 hours**, or **8 hours**) to count from now, or pick an exact date and time.
 

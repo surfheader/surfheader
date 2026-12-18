@@ -1,8 +1,13 @@
-import type { OpenTab, OpenTabs, TabsApi } from './tabsApi';
+import type { OpenTab, OpenTabs, OpenWindow, TabsApi } from './tabsApi';
 
 /** In-memory `TabsApi` for tests. */
-export function createFakeTabs(tabs: OpenTab[] = [], activeTabId: number | null = null) {
-  let state: OpenTabs = { tabs, activeTabId };
+export function createFakeTabs(
+  tabs: OpenTab[] = [],
+  activeTabId: number | null = null,
+  windows: OpenWindow[] | null = [],
+  currentWindowId: number | null = null,
+) {
+  let state: OpenTabs = { tabs, activeTabId, windows, currentWindowId };
   const listeners = new Set<() => void>();
 
   const api: TabsApi = {
