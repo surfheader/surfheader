@@ -136,4 +136,56 @@ describe('compileHeaders', () => {
     );
     expect(result).toEqual([{ header: 'X-Env', operation: 'set', value: 'staging' }]);
   });
+
+  describe('Set-Cookie response rows', () => {
+    const row = (value: string, append = true) =>
+      createHeaderRule({ name: 'Set-Cookie', value, append });
+
+    it('keeps every appending row, since each sets its own cookie', () => {
+      const result = compileHeaders(
+        [row('a=1'), createHeaderRule({ name: 'X-Other', value: '1' }), row('b=2')],
+        'response',
+      );
+      expect(result).toEqual([
+        { header: 'X-Other', operation: 'set', value: '1' },
+        { header: 'Set-Cookie', operation: 'append', value: 'a=1' },
+        { header: 'Set-Cookie', operation: 'append', value: 'b=2' },
+      ]);
+    });
+
+    it('replaces the site’s cookies with all of them when a row replaces', () => {
+      expect(compileHeaders([row('a=1'), row('b=2', false)], 'response')).toEqual([
+        { header: 'Set-Cookie', operation: 'set', value: 'a=1' },
+        { header: 'Set-Cookie', operation: 'append', value: 'b=2' },
+      ]);
+    });
+
+    it('sets only the other rows’ cookies when a row removes the header', () => {
+      expect(compileHeaders([row('a=1'), row(''), row('b=2')], 'response')).toEqual([
+        { header: 'Set-Cookie', operation: 'set', value: 'a=1' },
+        { header: 'Set-Cookie', operation: 'append', value: 'b=2' },
+      ]);
+      expect(compileHeaders([row(''), row('')], 'response')).toEqual([
+        { header: 'Set-Cookie', operation: 'remove' },
+      ]);
+    });
+
+    it('keeps a single row as it was', () => {
+      expect(compileHeaders([row('a=1', false)], 'response')).toEqual([
+        { header: 'Set-Cookie', operation: 'set', value: 'a=1' },
+      ]);
+    });
+
+    it('still lets the last request row win', () => {
+      expect(
+        compileHeaders(
+          [
+            createHeaderRule({ name: 'Set-Cookie', value: 'a=1' }),
+            createHeaderRule({ name: 'Set-Cookie', value: 'b=2' }),
+          ],
+          'request',
+        ),
+      ).toEqual([{ header: 'Set-Cookie', operation: 'set', value: 'b=2' }]);
+    });
+  });
 });

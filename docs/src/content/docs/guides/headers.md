@@ -60,6 +60,8 @@ Open a row's **⋯** menu to:
 
 If several rows set the same header, the lowest row in the list wins. Header names aren't case-sensitive, so `x-debug` and `X-Debug` count as the same header.
 
+`Set-Cookie` response headers are the exception, because each one sets a separate cookie, so every row is used. If any of them replaces the header (append off) or removes it (empty value), the site's own cookies are dropped and only your rows' cookies are set. To set cookies with their options in one place, use [Set cookies](/surfheader/guides/cookies/#set-a-cookie).
+
 ## Rows that are ignored
 
 A row is skipped, and marked with a warning, when:
