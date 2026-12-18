@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   createCookieRule,
+  createSetCookieRule,
   createHeaderRule,
   createProfile,
   createUrlFilter,
@@ -32,6 +33,11 @@ describe('countActiveChanges', () => {
   it('counts each valid cookie as a change', () => {
     const cookies = [createCookieRule({ name: 'a' }), createCookieRule({ name: 'b c' })];
     expect(countActiveChanges(state({ requestHeaders: [], cookies }))).toBe(1);
+  });
+
+  it('counts each valid cookie to set as a change', () => {
+    const setCookies = [createSetCookieRule({ name: 'a' }), createSetCookieRule({ name: 'b c' })];
+    expect(countActiveChanges(state({ requestHeaders: [], setCookies }))).toBe(1);
   });
 
   it('counts each header once even with several include filters', () => {

@@ -30,6 +30,11 @@ const routes: Record<string, Handler> = {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end('{"ok":true}');
   },
+  // A page that sets its own cookie.
+  '/set-cookie': (_req, res) => {
+    res.writeHead(200, { 'Content-Type': 'text/html', 'Set-Cookie': 'site=1; Path=/' });
+    res.end('<!doctype html><title>cookie</title>');
+  },
   '/blank': (_req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/html' });
     res.end('<!doctype html><title>blank</title>');

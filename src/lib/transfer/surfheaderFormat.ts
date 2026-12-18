@@ -4,11 +4,12 @@ import {
   createHeaderRule,
   createProfile,
   createRedirectRule,
+  createSetCookieRule,
   createUrlFilter,
 } from '../profiles/factories';
 import { isRequestMethod } from '../profiles/requestMethods';
 import { isResourceType } from '../profiles/resourceTypes';
-import type { Profile } from '../profiles/types';
+import type { Profile, SameSite } from '../profiles/types';
 import {
   asBoolean,
   asHexColor,
@@ -115,6 +116,20 @@ export function sanitizeProfile(
         value: asString(c.value),
       }),
     ),
+    setCookies: asRecords(raw.setCookies).map((c) =>
+      createSetCookieRule({
+        ...id(c),
+        enabled: asBoolean(c.enabled, true),
+        name: asString(c.name),
+        value: asString(c.value),
+        path: typeof c.path === 'string' ? c.path : '/',
+        domain: asString(c.domain),
+        maxAge: typeof c.maxAge === 'number' ? c.maxAge : null,
+        secure: asBoolean(c.secure, false),
+        httpOnly: asBoolean(c.httpOnly, false),
+        sameSite: asSameSite(c.sameSite),
+      }),
+    ),
     urlFilters: toFilters(raw.urlFilters),
     initiatorFilters: toFilters(raw.initiatorFilters),
     redirects: asRecords(raw.redirects).map((r) =>
@@ -132,4 +147,10 @@ export function sanitizeProfile(
     tabIds: Array.isArray(raw.tabIds) ? [] : null,
     activeUntil: asTimestamp(raw.activeUntil),
   });
+}
+
+const SAME_SITE: readonly SameSite[] = ['', 'Lax', 'Strict', 'None'];
+
+function asSameSite(value: unknown): SameSite {
+  return SAME_SITE.find((s) => s.toLowerCase() === asString(value).toLowerCase()) ?? '';
 }

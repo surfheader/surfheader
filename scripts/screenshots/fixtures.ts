@@ -3,6 +3,7 @@ import {
   createHeaderRule,
   createProfile,
   createRedirectRule,
+  createSetCookieRule,
   createUrlFilter,
 } from '@/lib/profiles/factories';
 import type { AppState } from '@/lib/profiles/types';
@@ -27,6 +28,16 @@ export function createDemoState(): AppState {
       createCookieRule({ name: 'session_id', value: 'test-user-42' }),
       createCookieRule({ name: 'feature_new_checkout', value: 'on' }),
       createCookieRule({ name: 'theme', value: 'dark', enabled: false }),
+    ],
+    setCookies: [
+      createSetCookieRule({ name: 'consent', value: 'accepted', maxAge: 31536000 }),
+      createSetCookieRule({
+        name: 'ab_bucket',
+        value: 'b',
+        maxAge: 86400,
+        secure: true,
+        sameSite: 'Lax',
+      }),
     ],
     redirects: [
       createRedirectRule({ from: 'https://api.example.com', to: 'http://localhost:3000' }),

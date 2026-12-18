@@ -58,6 +58,29 @@ export interface CookieRule {
   value: string;
 }
 
+export type SameSite = '' | 'Lax' | 'Strict' | 'None';
+
+/**
+ * A cookie added to matching responses as a `Set-Cookie` header, so the
+ * browser saves it. It's added alongside any cookies the site sets.
+ */
+export interface SetCookieRule {
+  id: string;
+  enabled: boolean;
+  name: string;
+  value: string;
+  /** Empty leaves the attribute out. */
+  path: string;
+  /** Empty leaves the attribute out, so the cookie is host-only. */
+  domain: string;
+  /** Lifetime in seconds, or `null` for a session cookie. */
+  maxAge: number | null;
+  secure: boolean;
+  httpOnly: boolean;
+  /** Empty leaves the attribute out, so the browser's default applies. */
+  sameSite: SameSite;
+}
+
 export interface Profile {
   id: string;
   name: string;
@@ -70,6 +93,7 @@ export interface Profile {
   requestHeaders: HeaderRule[];
   responseHeaders: HeaderRule[];
   cookies: CookieRule[];
+  setCookies: SetCookieRule[];
   urlFilters: UrlFilter[];
   /**
    * Sites whose requests this profile applies to (`include`) or skips

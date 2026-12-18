@@ -80,6 +80,57 @@ describe('parseSurfHeaderExport', () => {
     expect(result.profiles[1]!.initiatorFilters).toEqual([]);
   });
 
+  it('reads cookies to set, with safe defaults for missing or unknown attributes', () => {
+    const result = parseSurfHeaderExport({
+      format: 'surfheader',
+      version: 1,
+      profiles: [
+        {
+          setCookies: [
+            {
+              name: 'id',
+              value: '1',
+              path: '/app',
+              domain: 'example.com',
+              maxAge: 60,
+              secure: true,
+              httpOnly: true,
+              sameSite: 'strict',
+            },
+            { name: 'flag', maxAge: '60', sameSite: 'sometimes' },
+          ],
+        },
+        {},
+      ],
+    });
+    if ('error' in result) throw new Error(result.error);
+
+    expect(result.profiles[0]!.setCookies).toMatchObject([
+      {
+        enabled: true,
+        name: 'id',
+        value: '1',
+        path: '/app',
+        domain: 'example.com',
+        maxAge: 60,
+        secure: true,
+        httpOnly: true,
+        sameSite: 'Strict',
+      },
+      {
+        name: 'flag',
+        value: '',
+        path: '/',
+        domain: '',
+        maxAge: null,
+        secure: false,
+        httpOnly: false,
+        sameSite: '',
+      },
+    ]);
+    expect(result.profiles[1]!.setCookies).toEqual([]);
+  });
+
   it('keeps known request methods and drops unknown or duplicate ones', () => {
     const result = parseSurfHeaderExport({
       format: 'surfheader',

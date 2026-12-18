@@ -4,6 +4,7 @@ import { RESOURCE_TYPES } from '../profiles/resourceTypes';
 import { mergeCookies } from './cookies';
 import { compileHeaders } from './headers';
 import { getActiveRedirects } from './redirects';
+import { mergeSetCookies } from './setCookies';
 import type { DnrRule, ResourceType } from './types';
 import { getActiveInitiators } from './initiators';
 import { getActivePatterns } from './urlFilters';
@@ -79,7 +80,10 @@ export function compileRules(state: AppState, now: number = Date.now()): DnrRule
       compileHeaders(profile.requestHeaders, 'request'),
       profile.cookies,
     );
-    const responseHeaders = compileHeaders(profile.responseHeaders, 'response');
+    const responseHeaders = mergeSetCookies(
+      compileHeaders(profile.responseHeaders, 'response'),
+      profile.setCookies,
+    );
     const hasHeaders = requestHeaders.length > 0 || responseHeaders.length > 0;
     const redirects = getActiveRedirects(profile.redirects);
     if (!hasHeaders && redirects.length === 0) return;
