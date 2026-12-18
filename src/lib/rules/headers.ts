@@ -76,18 +76,36 @@ export function toModifyHeaderInfo(
 /**
  * Converts header rows to modifications. When several rows target the same
  * header (case-insensitively), the last one wins, matching the visual order.
+ * `Set-Cookie` response rows are the exception: each sets its own cookie.
  */
 export function compileHeaders(
   rules: HeaderRule[],
   direction: HeaderDirection,
 ): ModifyHeaderInfo[] {
   const byName = new Map<string, ModifyHeaderInfo>();
+  const setCookies: ModifyHeaderInfo[] = [];
   for (const rule of rules) {
     const info = toModifyHeaderInfo(rule, direction);
     if (!info) continue;
     const key = info.header.toLowerCase();
+    if (direction === 'response' && key === 'set-cookie') {
+      setCookies.push(info);
+      continue;
+    }
     byName.delete(key);
     byName.set(key, info);
   }
-  return [...byName.values()];
+  return [...byName.values(), ...combineSetCookies(setCookies)];
+}
+
+/**
+ * Keeps one change per `Set-Cookie` row, since each sets a separate cookie.
+ * If any row replaces or removes the header, the site's cookies are dropped:
+ * the first cookie replaces them and the rest are added after it.
+ */
+function combineSetCookies(infos: ModifyHeaderInfo[]): ModifyHeaderInfo[] {
+  if (infos.every((info) => info.operation === 'append')) return infos;
+  const cookies = infos.filter((info) => info.operation !== 'remove');
+  if (cookies.length === 0) return [infos[0]!];
+  return cookies.map((info, i) => ({ ...info, operation: i === 0 ? 'set' : 'append' }));
 }

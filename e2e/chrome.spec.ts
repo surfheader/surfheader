@@ -121,6 +121,24 @@ test.describe('cookies', () => {
     expect(await cookieNames(context, server.origin)).toEqual(['one=1', 'site=1', 'two=2']);
   });
 
+  test('saves a cookie for every Set-Cookie response row', async ({
+    context,
+    server,
+    applyProfiles,
+  }) => {
+    await applyProfiles([
+      {
+        responseHeaders: [
+          createHeaderRule({ name: 'Set-Cookie', value: 'one=1; Path=/', append: true }),
+          createHeaderRule({ name: 'Set-Cookie', value: 'two=2; Path=/', append: true }),
+        ],
+      },
+    ]);
+    const page = await context.newPage();
+    await page.goto(`${server.origin}/set-cookie`);
+    expect(await cookieNames(context, server.origin)).toEqual(['one=1', 'site=1', 'two=2']);
+  });
+
   test('sets only its cookies when a row removes Set-Cookie', async ({
     context,
     server,
