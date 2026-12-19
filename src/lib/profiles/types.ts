@@ -81,6 +81,16 @@ export interface SetCookieRule {
   sameSite: SameSite;
 }
 
+/**
+ * A tab group a profile applies to. Group ids only last for a browser session,
+ * so a named group is found again by its title after a restart (`id` is -1
+ * until then). Unnamed groups are forgotten on restart.
+ */
+export interface TabGroupRef {
+  id: number;
+  title: string;
+}
+
 export interface Profile {
   id: string;
   name: string;
@@ -109,8 +119,8 @@ export interface Profile {
   /**
    * Tabs this profile is limited to, or `null` for every tab. Tab ids only last
    * for a browser session, so closed tabs are pruned. When limited, the profile
-   * also applies to every tab in `windowIds`; with neither, it applies nowhere
-   * until a tab or window is added.
+   * also applies to every tab in `windowIds` and `tabGroups`; with none of
+   * them, it applies nowhere until one is added.
    */
   tabIds: number[] | null;
   /**
@@ -119,6 +129,11 @@ export interface Profile {
    * closed windows are pruned.
    */
   windowIds: number[];
+  /**
+   * Tab groups whose tabs this profile applies to, when it's limited to tabs
+   * (`tabIds` isn't `null`).
+   */
+  tabGroups: TabGroupRef[];
   /**
    * When this profile turns off (epoch ms), or `null` for no time limit. Once
    * the time passes the profile applies nowhere until the limit is changed.

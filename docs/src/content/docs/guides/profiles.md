@@ -38,7 +38,7 @@ A profile's filters can still stop it from applying, for example to limit it to 
 The sidebar warns when a profile's filters stop it from applying anywhere:
 
 - **Expired**: its [time limit](/surfheader/guides/filters/#time-limit) has passed.
-- **No tabs**: it's [limited to tabs or windows](/surfheader/guides/filters/#tabs-and-windows), but none are left, for example because they were closed.
+- **No tabs**: it's [limited to tabs, windows, or groups](/surfheader/guides/filters/#tabs-windows-and-groups), but none are left, for example because they were closed.
 
 ## Reorder profiles
 

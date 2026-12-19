@@ -41,6 +41,7 @@ describe('appState', () => {
       initiatorFilters: [],
       setCookies: [],
       windowIds: [],
+      tabGroups: [],
     });
   });
 

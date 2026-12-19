@@ -6,6 +6,7 @@ import { APP_STATE_VERSION } from '../src/lib/profiles/appStateVersion';
 import type { AppState, Profile } from '../src/lib/profiles/types';
 import { compileRules } from '../src/lib/rules/compile';
 import { stableStringify } from '../src/lib/sync/hash';
+import { buildTabScope } from '../src/lib/tabs/tabScope';
 import { startServer, type TestServer } from './server';
 
 // The extension service worker's API. Only used inside `background.evaluate()`
@@ -50,15 +51,18 @@ export const test = base.extend<Fixtures>({
     await use(async (overrides, { paused = false } = {}) => {
       const profiles = overrides.map((o, i) => createProfile(i, { requestHeaders: [], ...o }));
       const state: AppState = { profiles, selectedProfileId: profiles[0]!.id, paused };
-      // Profiles limited to windows also cover those windows' open tabs.
-      const tabs = await background.evaluate(async () =>
-        (await chrome.tabs.query({})).map((t) => ({ id: t.id!, windowId: t.windowId! })),
-      );
-      const windowTabs = new Map<number, number[]>();
-      for (const { id, windowId } of tabs) {
-        windowTabs.set(windowId, [...(windowTabs.get(windowId) ?? []), id]);
-      }
-      const expected = compileRules(state, Date.now(), windowTabs);
+      // Profiles limited to windows or groups also cover their open tabs.
+      const { tabs, groups } = await background.evaluate(async () => ({
+        tabs: (await chrome.tabs.query({})).map(({ id, windowId, groupId }) => ({
+          id,
+          windowId,
+          groupId,
+        })),
+        groups: chrome.tabGroups
+          ? (await chrome.tabGroups.query({})).map(({ id, title }) => ({ id, title }))
+          : [],
+      }));
+      const expected = compileRules(state, Date.now(), buildTabScope(tabs, groups));
 
       // On first start the background saves a default state. Wait for it, or
       // it can overwrite the state saved below.

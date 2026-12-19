@@ -10,11 +10,17 @@ import {
 import type { AppState, Profile } from '../profiles/types';
 import {
   ALL_RESOURCE_TYPES,
+  EMPTY_TAB_SCOPE,
   compileRules,
   getActiveProfiles,
   getNextExpiry,
   isExpired,
+  type TabScope,
 } from './compile';
+
+function scopeWith(overrides: Partial<TabScope>): TabScope {
+  return { ...EMPTY_TAB_SCOPE, ...overrides };
+}
 
 function profileWith(index: number, overrides: Partial<Profile> = {}): Profile {
   return createProfile(index, {
@@ -322,7 +328,7 @@ describe('compileRules with tab filters', () => {
       [2, [6]],
       [3, [7]],
     ]);
-    const [rule] = compileRules(stateWith([profile]), Date.now(), windowTabs);
+    const [rule] = compileRules(stateWith([profile]), Date.now(), scopeWith({ windowTabs }));
     expect(rule!.condition.tabIds).toEqual([4, 5, 6]);
   });
 
@@ -330,13 +336,47 @@ describe('compileRules with tab filters', () => {
     const profile = profileWith(0, { tabIds: [], windowIds: [1] });
     const state = stateWith([profile]);
     expect(getActiveProfiles(state)).toHaveLength(1);
-    expect(compileRules(state, Date.now(), new Map([[1, [8]]]))[0]!.condition.tabIds).toEqual([8]);
+    expect(
+      compileRules(state, Date.now(), scopeWith({ windowTabs: new Map([[1, [8]]]) }))[0]!.condition
+        .tabIds,
+    ).toEqual([8]);
     expect(compileRules(state)).toEqual([]);
+  });
+
+  it("adds the tabs in the profile's groups, matching by id or by title", () => {
+    const profile = profileWith(0, {
+      tabIds: [],
+      tabGroups: [
+        { id: 10, title: 'Old name' },
+        { id: -1, title: 'Work' },
+        { id: 99, title: '' },
+      ],
+    });
+    const scope = scopeWith({
+      groupTabs: new Map([
+        [10, [1]],
+        [20, [2, 3]],
+        [30, [4]],
+        [40, [5]],
+      ]),
+      groupTitles: new Map([
+        [10, 'Renamed'],
+        [20, 'Work'],
+        [30, 'Work'],
+        [40, ''],
+      ]),
+    });
+    const [rule] = compileRules(stateWith([profile]), Date.now(), scope);
+    expect(rule!.condition.tabIds).toEqual([1, 2, 3, 4]);
   });
 
   it('ignores windows when the profile applies to every tab', () => {
     const profile = profileWith(0, { windowIds: [1] });
-    const [rule] = compileRules(stateWith([profile]), Date.now(), new Map([[1, [8]]]));
+    const [rule] = compileRules(
+      stateWith([profile]),
+      Date.now(),
+      scopeWith({ windowTabs: new Map([[1, [8]]]) }),
+    );
     expect(rule!.condition).not.toHaveProperty('tabIds');
   });
 });

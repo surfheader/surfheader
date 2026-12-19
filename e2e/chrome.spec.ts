@@ -316,6 +316,42 @@ test.describe('filters', () => {
       .toBe('hello');
   });
 
+  test('tab groups limit which tabs change, including tabs moved in later', async ({
+    context,
+    background,
+    server,
+    applyProfiles,
+  }) => {
+    const grouped = await context.newPage();
+    const other = await context.newPage();
+    await grouped.goto(`${server.origin}/blank?tab=grouped`);
+    await other.goto(`${server.origin}/blank?tab=other`);
+    const groupedId = await tabIdOf(background, `${server.origin}/blank?tab=grouped`);
+    const otherId = await tabIdOf(background, `${server.origin}/blank?tab=other`);
+    const groupId = await background.evaluate(
+      (tabId) => chrome.tabs.group({ tabIds: [tabId] }),
+      groupedId,
+    );
+
+    await applyProfiles([
+      {
+        requestHeaders: [createHeaderRule({ name: 'X-SurfHeader', value: 'hello' })],
+        tabIds: [],
+        tabGroups: [{ id: groupId, title: '' }],
+      },
+    ]);
+    expect((await fetchEcho(grouped, `${server.origin}/echo`))['x-surfheader']).toBe('hello');
+    expect((await fetchEcho(other, `${server.origin}/echo`))['x-surfheader']).toBeUndefined();
+
+    await background.evaluate(
+      ({ groupId, tabId }) => chrome.tabs.group({ groupId, tabIds: [tabId] }),
+      { groupId, tabId: otherId },
+    );
+    await expect
+      .poll(async () => (await fetchEcho(other, `${server.origin}/echo`))['x-surfheader'])
+      .toBe('hello');
+  });
+
   test('a time limit turns the profile off when it runs out', async ({
     context,
     background,

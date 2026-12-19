@@ -28,7 +28,8 @@ Capture the `#root` element (the popup is 640 × 520) at 2× and save it to `doc
 | `filters-urls.png`          | **Filters** tab, top                                                                       |
 | `filters-sites.png`         | **Filters** tab, **+ Add site** with `app.example.com`, scrolled to **Only requests from** |
 | `filters-types-methods.png` | **Filters** tab, scrolled to **Request types**                                             |
-| `filters-tabs-time.png`     | **Filters** tab, scrolled to the bottom                                                    |
+| `filters-tabs.png`          | **Filters** tab, scrolled to **Tabs, windows, and groups**                                 |
+| `filters-time.png`          | **Filters** tab, scrolled to the bottom                                                    |
 | `settings.png`              | **Settings**                                                                               |
 | `site-access.png`           | `?access=missing`                                                                          |
 | `sync.png`                  | `?sync=on`, **Settings**, top                                                              |

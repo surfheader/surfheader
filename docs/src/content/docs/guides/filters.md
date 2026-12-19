@@ -81,29 +81,43 @@ The available methods are **GET**, **POST**, **PUT**, **PATCH**, **DELETE**, **H
 A browser sends an **OPTIONS** preflight before some cross-origin requests. If you limit a profile to **PUT**, its headers don't reach that preflight. Add **OPTIONS** too if the server needs them there.
 :::
 
-## Tabs and windows
+## Tabs, windows, and groups
 
-Turn on **Tabs and windows** to limit the profile to tabs and windows you choose. It starts with the current tab. Then:
+Turn on **Tabs, windows, and groups** to limit the profile to tabs, windows, and tab groups you choose. It starts with the current tab. Then:
 
 - Choose **+ Add this tab** to add the current tab.
 - Choose **+ Add another tab** to pick from your open tabs.
 - Choose **+ Add this window** to add the window SurfHeader is open in.
 - Choose **+ Add another window** to pick from your open windows. Each is named after its current tab, with its number of tabs.
-- Choose the **×** next to a tab or window to remove it.
+- Choose **+ Add this tab's group** to add the group the current tab is in.
+- Choose **+ Add another group** to pick from your open tab groups.
+- Choose the **×** next to a tab, window, or group to remove it.
 
-A window covers every tab in it, including tabs you open or move into it later, and stops covering tabs you move out. A tab opened in the window can miss its very first request while SurfHeader catches up.
+![The profile limited to a tab group, a window, and a tab](../../../assets/screenshots/filters-tabs.png)
 
-Closed tabs and windows are removed from the list automatically. Browsers don't keep tab or window identities across restarts, so the list is cleared when you restart the browser.
+A window or group covers every tab in it, including tabs you open or move into it later, and stops covering tabs you move out. A tab added to it can miss its very first request while SurfHeader catches up.
 
-Firefox for Android has no windows, so there you can only choose tabs, under **Tabs**.
+Closed tabs and windows are removed from the list automatically. Browsers don't keep tab or window identities across restarts, so they're cleared when you restart the browser.
+
+Tab groups are kept by name instead:
+
+- A named group stays in the list after it's closed, marked **not open**, and applies again when a group with that name opens, including after a restart. Renaming the group while it's open updates the list.
+- If several open groups share the name, the profile applies to all of them.
+- An unnamed group is removed when it closes or the browser restarts. Name a group to keep it.
+
+### Tab group access
+
+The first time you add a group, choose **+ Add a tab group…** and allow SurfHeader to access tab groups when your browser asks. SurfHeader asks only then, so it doesn't need this access unless you use groups.
+
+Firefox for Android has no windows or tab groups, so there you can only choose tabs, under **Tabs**.
 
 :::note
-With **Tabs and windows** on and nothing in the list, the profile doesn't apply anywhere. Turn it off to apply the profile in every tab again.
+With the limit on and nothing in the list, the profile doesn't apply anywhere. Turn it off to apply the profile in every tab again.
 :::
 
 ## Time limit
 
-![The profile limited to one window and one tab, and time limit turned on, with presets and a date and time picker](../../../assets/screenshots/filters-tabs-time.png)
+![Time limit turned on, with presets and a date and time picker](../../../assets/screenshots/filters-time.png)
 
 Turn on **Time limit** to switch the profile off automatically. It starts at one hour. Choose a preset (**15 min**, **1 hour**, **4 hours**, or **8 hours**) to count from now, or pick an exact date and time.
 

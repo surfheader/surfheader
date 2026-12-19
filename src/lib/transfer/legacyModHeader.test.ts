@@ -182,6 +182,18 @@ describe('convertLegacyModHeader edge cases', () => {
     expect(warnings).toEqual(['"P": skipped 2 Set-Cookie modifications (not supported yet)']);
   });
 
+  it('asks for tab groups and windows to be chosen again', () => {
+    const { warnings } = convertLegacyModHeader({
+      title: 'P',
+      tabGroupFilters: [{ id: 1 }],
+      windowFilters: [{ id: 2 }, { id: 3 }],
+    });
+    expect(warnings).toEqual([
+      '"P": skipped 1 tab group filter (choose the groups again)',
+      '"P": skipped 2 window filters (choose the windows again)',
+    ]);
+  });
+
   it('notes filters saved in the oldest format', () => {
     const { warnings } = convertLegacyModHeader({ title: 'Ancient', filters: [{ type: 'urls' }] });
     expect(warnings).toEqual(['"Ancient": skipped filters saved in an old ModHeader format']);

@@ -96,6 +96,7 @@ export function createProfile(existingCount: number, overrides: Partial<Profile>
     requestMethods: [],
     tabIds: null,
     windowIds: [],
+    tabGroups: [],
     activeUntil: null,
     ...overrides,
   };

@@ -13,6 +13,8 @@ export default defineConfig({
     description: 'Modify HTTP request and response headers for local development.',
     permissions: ['declarativeNetRequest', 'storage', 'contextMenus', 'alarms'],
     host_permissions: ['<all_urls>'],
+    // Requested the first time someone limits a profile to a tab group.
+    optional_permissions: ['tabGroups'],
     action: {
       default_title: 'SurfHeader',
       // Generated from assets/icon/ by `pnpm icons`; 16px is the simplified toolbar version.

@@ -4,11 +4,17 @@ import { sanitizeProfile } from '../transfer/surfheaderFormat';
 import { hashValue } from './hash';
 
 /**
- * Profile fields that stay on each device: whether it's always on, its tab
- * and window limit (their ids only exist in one browser session), and its time
+ * Profile fields that stay on each device: whether it's always on, its tab,
+ * window, and group limit (their ids only exist in one browser session), and its time
  * limit (counted from when it was set).
  */
-export const DEVICE_FIELDS = ['alwaysOn', 'tabIds', 'windowIds', 'activeUntil'] as const;
+export const DEVICE_FIELDS = [
+  'alwaysOn',
+  'tabIds',
+  'windowIds',
+  'tabGroups',
+  'activeUntil',
+] as const;
 
 type DeviceField = (typeof DEVICE_FIELDS)[number];
 
@@ -38,6 +44,7 @@ export function fromSyncedProfile(raw: JsonRecord, local: Profile | undefined): 
     alwaysOn: local?.alwaysOn ?? false,
     tabIds: local?.tabIds ?? null,
     windowIds: local?.windowIds ?? [],
+    tabGroups: local?.tabGroups ?? [],
     activeUntil: local?.activeUntil ?? null,
   };
 }
