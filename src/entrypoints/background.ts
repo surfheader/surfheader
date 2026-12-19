@@ -5,9 +5,15 @@ import { replaceSessionRules, type SessionRulesApi } from '@/lib/background/sess
 import { browserPermissions } from '@/lib/permissions/browserPermissions';
 import { hasHostAccess, watchPermissions } from '@/lib/permissions/hostAccess';
 import { appState, updateAppState } from '@/lib/profiles/storage';
-import { pruneTabIds, pruneWindowIds } from '@/lib/profiles/tabFilter';
+import {
+  pruneTabIds,
+  pruneWindowIds,
+  reconcileTabGroups,
+  type GroupInfo,
+} from '@/lib/profiles/tabFilter';
 import type { AppState } from '@/lib/profiles/types';
-import { compileRules, getNextExpiry, type WindowTabs } from '@/lib/rules/compile';
+import { EMPTY_TAB_SCOPE, compileRules, getNextExpiry, type TabScope } from '@/lib/rules/compile';
+import { buildTabScope, usesTabScope } from '@/lib/tabs/tabScope';
 import { createSyncEngine, type SyncArea } from '@/lib/sync/engine';
 import { handleSyncRequest, isSyncRequest } from '@/lib/sync/messages';
 
@@ -49,27 +55,36 @@ async function scheduleExpiryAlarm(state: AppState): Promise<void> {
   else await browser.alarms.create(EXPIRY_ALARM, { when });
 }
 
-/** Whether any profile is limited to windows, so tab changes can change its rules. */
-function usesWindows(state: AppState): boolean {
-  return state.profiles.some((p) => p.tabIds !== null && p.windowIds.length > 0);
+/**
+ * Open tab groups. The `tabGroups` API only exists once its optional permission
+ * is granted (and not at all on Firefox for Android).
+ */
+async function getOpenGroups(): Promise<GroupInfo[]> {
+  if (!browser.tabGroups) return [];
+  const groups = await browser.tabGroups.query({});
+  return groups.map((g) => ({ id: g.id, title: g.title ?? '' }));
 }
 
-/** Open tabs grouped by window, for profiles limited to windows. */
-async function getWindowTabs(state: AppState): Promise<WindowTabs> {
-  const windowTabs = new Map<number, number[]>();
-  if (!usesWindows(state)) return windowTabs;
-  for (const tab of await browser.tabs.query({})) {
-    if (tab.id === undefined || tab.windowId === undefined) continue;
-    windowTabs.set(tab.windowId, [...(windowTabs.get(tab.windowId) ?? []), tab.id]);
-  }
-  return windowTabs;
+/** Open tabs by window and group, for profiles limited to windows or groups. */
+async function getTabScope(state: AppState): Promise<TabScope> {
+  if (!usesTabScope(state)) return EMPTY_TAB_SCOPE;
+  const [tabs, groups] = await Promise.all([browser.tabs.query({}), getOpenGroups()]);
+  return buildTabScope(tabs, groups);
+}
+
+/** Updates profiles' tab groups to match the open groups, writing only if something changed. */
+async function reconcileGroups(restarted = false): Promise<void> {
+  const state = await appState.getValue();
+  if (!state.profiles.some((p) => p.tabGroups.length > 0)) return;
+  const next = reconcileTabGroups(state, await getOpenGroups(), restarted);
+  if (next !== state) await appState.setValue(next);
 }
 
 async function sync(state: AppState): Promise<void> {
   try {
     await scheduleExpiryAlarm(state);
     // Rules are applied either way, so they take effect the moment site access is granted.
-    const rules = compileRules(state, Date.now(), await getWindowTabs(state));
+    const rules = compileRules(state, Date.now(), await getTabScope(state));
     await replaceSessionRules(sessionRules, rules);
     await applyBadge(getBadge(state, await hasHostAccess(browserPermissions)));
   } catch (error) {
@@ -103,6 +118,7 @@ async function pruneClosedTabs(): Promise<void> {
   const openWindows = new Set(tabs.map((tab) => tab.windowId));
   await pruneTabs((id) => openTabs.has(id));
   await pruneWindows((id) => openWindows.has(id));
+  await reconcileGroups(true);
 }
 
 function setPaused(paused: boolean): Promise<AppState> {
@@ -133,8 +149,12 @@ export default defineBackground(() => {
     void handleSyncRequest(profileSync, message).then(sendResponse);
     return true;
   });
-  // Granting or revoking site access (in the popup or browser settings) changes the badge.
-  watchPermissions(browserPermissions, () => void appState.getValue().then(scheduleSync));
+  // Granting or revoking site access (in the popup or browser settings) changes the badge,
+  // and granting tab group access makes groups available.
+  watchPermissions(browserPermissions, () => {
+    watchGroups();
+    void appState.getValue().then(scheduleSync);
+  });
 
   browser.runtime.onInstalled.addListener(async () => {
     const { paused } = await appState.getValue();
@@ -162,14 +182,29 @@ export default defineBackground(() => {
   });
 
   browser.tabs.onRemoved.addListener((closedId) => void pruneTabs((id) => id !== closedId));
-  // A window's tabs change as tabs open, close, or move between windows.
-  const resyncForWindows = () =>
+  // A window's or group's tabs change as tabs open, close, or move.
+  const resyncTabScope = () =>
     void appState.getValue().then((state) => {
-      if (usesWindows(state)) void scheduleSync(state);
+      if (usesTabScope(state)) void scheduleSync(state);
     });
-  browser.tabs.onCreated.addListener(resyncForWindows);
-  browser.tabs.onAttached.addListener(resyncForWindows);
-  browser.tabs.onRemoved.addListener(resyncForWindows);
+  browser.tabs.onCreated.addListener(resyncTabScope);
+  browser.tabs.onAttached.addListener(resyncTabScope);
+  browser.tabs.onRemoved.addListener(resyncTabScope);
+  browser.tabs.onUpdated.addListener((_id, change) => {
+    if (change.groupId !== undefined) resyncTabScope();
+  });
+  // Groups that are renamed, closed, or created (and then named) can change
+  // which saved groups match. The API appears once its permission is granted.
+  let watchingGroups = false;
+  const watchGroups = () => {
+    if (watchingGroups || !browser.tabGroups) return;
+    watchingGroups = true;
+    const onGroupChange = () => void reconcileGroups().finally(resyncTabScope);
+    browser.tabGroups.onCreated.addListener(onGroupChange);
+    browser.tabGroups.onUpdated.addListener(onGroupChange);
+    browser.tabGroups.onRemoved.addListener(onGroupChange);
+  };
+  watchGroups();
   // Firefox for Android has no windows API.
   browser.windows?.onRemoved.addListener((closedId) => void pruneWindows((id) => id !== closedId));
 

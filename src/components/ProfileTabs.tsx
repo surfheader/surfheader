@@ -24,6 +24,8 @@ import UrlFilterEditor from './UrlFilterEditor';
 export interface ProfileTabsProps {
   profile: Profile;
   openTabs: OpenTabsState;
+  /** Asks the browser for tab group access. Called from a click. */
+  onRequestGroupAccess: () => Promise<boolean>;
   onEditList: <K extends ProfileListKey>(key: K, edit: (rows: Profile[K]) => Profile[K]) => void;
   onChange: (patch: ProfilePatch) => void;
 }
@@ -65,7 +67,13 @@ function activeCount(profile: Profile, key: TabKey): number {
 }
 
 /** Tabbed editor for a profile's headers, cookies, redirects, and filters. */
-export default function ProfileTabs({ profile, openTabs, onEditList, onChange }: ProfileTabsProps) {
+export default function ProfileTabs({
+  profile,
+  openTabs,
+  onRequestGroupAccess,
+  onEditList,
+  onChange,
+}: ProfileTabsProps) {
   const [activeKey, setActiveKey] = useState<TabKey>('requestHeaders');
 
   return (
@@ -139,7 +147,9 @@ export default function ProfileTabs({ profile, openTabs, onEditList, onChange }:
             <TabFilter
               tabIds={profile.tabIds}
               windowIds={profile.windowIds}
+              tabGroups={profile.tabGroups}
               openTabs={openTabs}
+              onRequestGroupAccess={onRequestGroupAccess}
               onChange={onChange}
             />
             <TimeLimit

@@ -2,7 +2,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createHeaderRule, createProfile, createUrlFilter } from '@/lib/profiles/factories';
 import type { OpenTabsState } from '@/hooks/useOpenTabs';
 import type { HeaderRule, Profile } from '@/lib/profiles/types';
@@ -21,14 +21,28 @@ const OPEN_TABS: OpenTabsState = {
     { id: 2, title: 'Staging', tabCount: 1 },
   ],
   currentWindowId: 1,
+  groups: [
+    { id: 7, title: 'Work', color: 'blue', tabCount: 2 },
+    { id: 8, title: '', color: 'red', tabCount: 1 },
+  ],
+  activeGroupId: 7,
 };
 
-function Harness({ initial, openTabs }: { initial: Profile; openTabs: OpenTabsState }) {
+function Harness({
+  initial,
+  openTabs,
+  onRequestGroupAccess,
+}: {
+  initial: Profile;
+  openTabs: OpenTabsState;
+  onRequestGroupAccess: () => Promise<boolean>;
+}) {
   const [profile, setProfile] = useState(initial);
   return (
     <ProfileTabs
       profile={profile}
       openTabs={openTabs}
+      onRequestGroupAccess={onRequestGroupAccess}
       onEditList={(key, edit) => setProfile((p) => ({ ...p, [key]: edit(p[key]) }))}
       onChange={(patch) => setProfile((p) => ({ ...p, ...patch }))}
     />
@@ -39,10 +53,15 @@ function setup(
   requestHeaders: HeaderRule[] = [createHeaderRule()],
   overrides: Partial<Profile> = {},
   openTabs: OpenTabsState = OPEN_TABS,
+  onRequestGroupAccess: () => Promise<boolean> = async () => false,
 ) {
   const user = userEvent.setup();
   render(
-    <Harness initial={createProfile(0, { requestHeaders, ...overrides })} openTabs={openTabs} />,
+    <Harness
+      initial={createProfile(0, { requestHeaders, ...overrides })}
+      openTabs={openTabs}
+      onRequestGroupAccess={onRequestGroupAccess}
+    />,
   );
   return user;
 }
@@ -323,11 +342,11 @@ describe('ProfileTabs: filters', () => {
   it('limits the profile to this tab and other open tabs', async () => {
     const user = setup();
     await openFilters(user);
-    const tabs = screen.getByRole('region', { name: 'Tabs and windows' });
+    const tabs = screen.getByRole('region', { name: 'Tabs, windows, and groups' });
     expect(within(tabs).getByText(/Applies in every tab/)).toBeTruthy();
 
     await user.click(
-      within(tabs).getByRole('switch', { name: 'Only apply to chosen tabs and windows' }),
+      within(tabs).getByRole('switch', { name: 'Only apply to chosen tabs, windows, or groups' }),
     );
     expect(within(tabs).getByText('Local app')).toBeTruthy();
     expect(within(tabs).getByText('This tab')).toBeTruthy();
@@ -349,7 +368,7 @@ describe('ProfileTabs: filters', () => {
   it('warns when no tabs are chosen and re-adds this tab', async () => {
     const user = setup([], { tabIds: [] });
     await openFilters(user);
-    const tabs = screen.getByRole('region', { name: 'Tabs and windows' });
+    const tabs = screen.getByRole('region', { name: 'Tabs, windows, and groups' });
     expect(within(tabs).getByText(/doesn't apply anywhere/)).toBeTruthy();
 
     await user.click(within(tabs).getByRole('button', { name: '+ Add this tab' }));
@@ -362,11 +381,11 @@ describe('ProfileTabs: filters', () => {
   it('turns the tab limit off again', async () => {
     const user = setup([], { tabIds: [12] });
     await openFilters(user);
-    const tabs = screen.getByRole('region', { name: 'Tabs and windows' });
+    const tabs = screen.getByRole('region', { name: 'Tabs, windows, and groups' });
     expect(within(tabs).getByText('API docs')).toBeTruthy();
 
     await user.click(
-      within(tabs).getByRole('switch', { name: 'Only apply to chosen tabs and windows' }),
+      within(tabs).getByRole('switch', { name: 'Only apply to chosen tabs, windows, or groups' }),
     );
     expect(within(tabs).getByText(/Applies in every tab/)).toBeTruthy();
     expect(within(tabs).queryByRole('listitem')).toBeNull();
@@ -375,12 +394,12 @@ describe('ProfileTabs: filters', () => {
   it('limits the profile to windows, and clears them when the limit is turned off', async () => {
     const user = setup([], { tabIds: [] });
     await openFilters(user);
-    const section = screen.getByRole('region', { name: 'Tabs and windows' });
+    const section = screen.getByRole('region', { name: 'Tabs, windows, and groups' });
 
     await user.click(within(section).getByRole('button', { name: '+ Add this window' }));
     expect(within(section).getByText('Local app · 2 tabs')).toBeTruthy();
     expect(within(section).getByText('This window')).toBeTruthy();
-    expect(within(section).getByText(/including tabs opened in these windows later/)).toBeTruthy();
+    expect(within(section).getByText(/including tabs added to them later/)).toBeTruthy();
     expect(within(section).queryByRole('button', { name: '+ Add this window' })).toBeNull();
 
     await user.click(within(section).getByRole('button', { name: '+ Add another window' }));
@@ -393,16 +412,65 @@ describe('ProfileTabs: filters', () => {
     );
 
     await user.click(
-      within(section).getByRole('switch', { name: 'Only apply to chosen tabs and windows' }),
+      within(section).getByRole('switch', {
+        name: 'Only apply to chosen tabs, windows, or groups',
+      }),
     );
     await user.click(
-      within(section).getByRole('switch', { name: 'Only apply to chosen tabs and windows' }),
+      within(section).getByRole('switch', {
+        name: 'Only apply to chosen tabs, windows, or groups',
+      }),
     );
     expect(within(section).queryByRole('button', { name: 'Remove window' })).toBeNull();
   });
 
+  it('limits the profile to tab groups', async () => {
+    const user = setup([], { tabIds: [] });
+    await openFilters(user);
+    const section = screen.getByRole('region', { name: 'Tabs, windows, and groups' });
+
+    await user.click(within(section).getByRole('button', { name: "+ Add this tab's group" }));
+    expect(within(section).getByText('Work · 2 tabs')).toBeTruthy();
+    expect(within(section).getByText("This tab's group")).toBeTruthy();
+
+    await user.click(within(section).getByRole('button', { name: '+ Add another group' }));
+    const menu = await screen.findByRole('menu');
+    await user.click(within(menu).getByRole('menuitem', { name: 'Unnamed group · 1 tab' }));
+    expect(within(section).getAllByRole('button', { name: 'Remove group' })).toHaveLength(2);
+    expect(screen.getByRole('tab', { name: /Filters/ }).textContent).toContain('1');
+
+    await user.click(within(section).getAllByRole('button', { name: 'Remove group' })[0]!);
+    expect(within(section).queryByText('Work · 2 tabs')).toBeNull();
+  });
+
+  it('shows a saved group that isn’t open, and finds an open one by title', async () => {
+    const user = setup([], {
+      tabIds: [],
+      tabGroups: [
+        { id: -1, title: 'Gone' },
+        { id: -1, title: 'Work' },
+      ],
+    });
+    await openFilters(user);
+    const section = screen.getByRole('region', { name: 'Tabs, windows, and groups' });
+    expect(within(section).getByText('Gone · not open')).toBeTruthy();
+    expect(within(section).getByText('Work · 2 tabs')).toBeTruthy();
+    expect(within(section).queryByRole('button', { name: "+ Add this tab's group" })).toBeNull();
+  });
+
+  it('asks for tab group access before groups can be added', async () => {
+    const request = vi.fn(async () => true);
+    const user = setup([], { tabIds: [] }, { ...OPEN_TABS, groups: 'needs-access' }, request);
+    await openFilters(user);
+    const section = screen.getByRole('region', { name: 'Tabs, windows, and groups' });
+    expect(within(section).getByText(/asks your browser for access to tab groups/)).toBeTruthy();
+
+    await user.click(within(section).getByRole('button', { name: '+ Add a tab group…' }));
+    expect(request).toHaveBeenCalledOnce();
+  });
+
   it('offers only tabs where the browser has no windows', async () => {
-    const user = setup([], { tabIds: [] }, { ...OPEN_TABS, windows: null });
+    const user = setup([], { tabIds: [] }, { ...OPEN_TABS, windows: null, groups: null });
     await openFilters(user);
     const section = screen.getByRole('region', { name: 'Tabs' });
     expect(within(section).queryByRole('button', { name: /window/ })).toBeNull();

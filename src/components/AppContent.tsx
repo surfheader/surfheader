@@ -132,6 +132,7 @@ export default function AppContent({ permissions, tabs, sync, sidebarActions }: 
               key={selected.id}
               profile={selected}
               openTabs={openTabs}
+              onRequestGroupAccess={() => tabs.requestGroupAccess()}
               onEditList={(key, edit) =>
                 update((s) => updateProfileList(s, selected.id, key, edit))
               }

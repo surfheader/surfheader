@@ -55,6 +55,7 @@ export function createDemoState(): AppState {
     resourceTypes: ['main_frame', 'xmlhttprequest'],
     tabIds: [101],
     windowIds: [2],
+    tabGroups: [{ id: 7, title: 'Checkout' }],
     activeUntil: Date.now() + 2 * 60 * 60 * 1000,
   });
   const staging = createProfile(1, {
@@ -79,4 +80,9 @@ export const DEMO_TABS: OpenTabs = {
     { id: 2, title: 'Pull request #42', tabCount: 1 },
   ],
   currentWindowId: 1,
+  groups: [
+    { id: 7, title: 'Checkout', color: 'blue', tabCount: 2 },
+    { id: 8, title: 'Docs', color: 'green', tabCount: 3 },
+  ],
+  activeGroupId: 7,
 };

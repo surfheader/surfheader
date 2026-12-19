@@ -57,6 +57,11 @@ export const appState = storage.defineItem<AppState>('local:appState', {
       ...state,
       profiles: state.profiles.map((profile) => ({ ...profile, windowIds: [] })),
     }),
+    // v11: tab-limited profiles can include tab groups.
+    11: (state: AppState) => ({
+      ...state,
+      profiles: state.profiles.map((profile) => ({ ...profile, tabGroups: [] })),
+    }),
   },
 });
 

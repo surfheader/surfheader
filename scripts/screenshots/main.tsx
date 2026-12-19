@@ -35,7 +35,11 @@ const permissions: PermissionsApi = {
   onAdded: noopEvent,
   onRemoved: noopEvent,
 };
-const tabs: TabsApi = { list: async () => DEMO_TABS, watch: () => () => {} };
+const tabs: TabsApi = {
+  list: async () => DEMO_TABS,
+  watch: () => () => {},
+  requestGroupAccess: async () => true,
+};
 
 await appState.setValue(demo);
 await settings.setValue({ theme: params.get('theme') === 'dark' ? 'dark' : 'light' });

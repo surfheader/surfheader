@@ -1,6 +1,8 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { AppWindow, X } from 'lucide-react';
 import type { OpenTabsState } from '@/hooks/useOpenTabs';
+import type { TabGroupRef } from '@/lib/profiles/types';
+import type { GroupColor, OpenGroup } from '@/lib/tabs/tabsApi';
 import Chip from './Chip';
 import IconButton from './IconButton';
 import Switch from './Switch';
@@ -10,8 +12,16 @@ export interface TabFilterProps {
   tabIds: number[] | null;
   /** Windows whose tabs the profile applies to, when it's limited. */
   windowIds: number[];
+  /** Tab groups whose tabs the profile applies to, when it's limited. */
+  tabGroups: TabGroupRef[];
   openTabs: OpenTabsState;
-  onChange: (patch: { tabIds?: number[] | null; windowIds?: number[] }) => void;
+  onChange: (patch: {
+    tabIds?: number[] | null;
+    windowIds?: number[];
+    tabGroups?: TabGroupRef[];
+  }) => void;
+  /** Asks the browser for tab group access. Called from a click. */
+  onRequestGroupAccess: () => Promise<boolean>;
 }
 
 const linkButtonClass =
@@ -59,42 +69,94 @@ function AddMenu({ label, items, onAdd }: AddMenuProps) {
   );
 }
 
-/** Limits a profile to chosen open tabs and windows. */
-export default function TabFilter({ tabIds, windowIds, openTabs, onChange }: TabFilterProps) {
+/** Swatch colors for tab groups, matching the browsers' group colors. */
+const GROUP_COLORS: Record<GroupColor, string> = {
+  grey: 'bg-slate-400',
+  blue: 'bg-blue-500',
+  red: 'bg-red-500',
+  yellow: 'bg-yellow-400',
+  green: 'bg-green-500',
+  pink: 'bg-pink-400',
+  purple: 'bg-purple-500',
+  cyan: 'bg-cyan-400',
+  orange: 'bg-orange-400',
+};
+
+function GroupSwatch({ color }: { color: GroupColor | undefined }) {
+  return (
+    <span
+      aria-hidden
+      className={`size-2.5 shrink-0 rounded-full ${color ? GROUP_COLORS[color] : 'border border-slate-400'}`}
+    />
+  );
+}
+
+function groupLabel(group: OpenGroup): string {
+  return `${group.title || 'Unnamed group'} · ${tabCountLabel(group.tabCount)}`;
+}
+
+/** Limits a profile to chosen open tabs, windows, and tab groups. */
+export default function TabFilter({
+  tabIds,
+  windowIds,
+  tabGroups,
+  openTabs,
+  onChange,
+  onRequestGroupAccess,
+}: TabFilterProps) {
   const limited = tabIds !== null;
   const ready = openTabs.status === 'ready' ? openTabs : null;
   const tabs = ready?.tabs ?? [];
   const windows = ready?.windows ?? [];
   const hasWindows = ready?.windows !== null;
+  const groups = Array.isArray(ready?.groups) ? ready.groups : [];
+  const groupsNeedAccess = ready?.groups === 'needs-access';
+  const hasGroups = ready?.groups !== null;
   const activeTabId = ready?.activeTabId ?? null;
   const currentWindowId = ready?.currentWindowId ?? null;
+  const activeGroupId = ready?.activeGroupId ?? null;
   const tabTitle = (id: number) => tabs.find((t) => t.id === id)?.title ?? `Tab ${id}`;
-  const windowOf = (id: number) => windows.find((w) => w.id === id);
   const windowLabel = (id: number) => {
-    const window = windowOf(id);
+    const window = windows.find((w) => w.id === id);
     return window ? `${window.title} · ${tabCountLabel(window.tabCount)}` : `Window ${id}`;
   };
+  // A saved group is the open group with its id, or else one with its title.
+  const openGroupFor = (ref: TabGroupRef) =>
+    groups.find((g) => g.id === ref.id) ??
+    (ref.title ? groups.find((g) => g.title === ref.title) : undefined);
 
   const chosenTabs = tabIds ?? [];
   const addTab = (id: number) => onChange({ tabIds: [...chosenTabs, id] });
   const removeTab = (id: number) => onChange({ tabIds: chosenTabs.filter((t) => t !== id) });
   const addWindow = (id: number) => onChange({ tabIds: chosenTabs, windowIds: [...windowIds, id] });
   const removeWindow = (id: number) => onChange({ windowIds: windowIds.filter((w) => w !== id) });
+  const addGroup = (id: number) => {
+    const group = groups.find((g) => g.id === id);
+    if (!group) return;
+    onChange({ tabIds: chosenTabs, tabGroups: [...tabGroups, { id, title: group.title }] });
+  };
+  const removeGroup = (ref: TabGroupRef) =>
+    onChange({ tabGroups: tabGroups.filter((g) => g !== ref) });
 
+  const chosenGroupIds = new Set(tabGroups.map((ref) => openGroupFor(ref)?.id));
   const otherTabs = tabs.filter((t) => !chosenTabs.includes(t.id) && t.id !== activeTabId);
   const otherWindows = windows.filter((w) => !windowIds.includes(w.id) && w.id !== currentWindowId);
+  const otherGroups = groups.filter((g) => !chosenGroupIds.has(g.id) && g.id !== activeGroupId);
   const canAddActiveTab = activeTabId !== null && !chosenTabs.includes(activeTabId);
   const canAddCurrentWindow =
     hasWindows && currentWindowId !== null && !windowIds.includes(currentWindowId);
-  const nothingChosen = chosenTabs.length === 0 && windowIds.length === 0;
-  const things = hasWindows ? 'tabs and windows' : 'tabs';
+  const canAddActiveGroup = activeGroupId !== null && !chosenGroupIds.has(activeGroupId);
+  const nothingChosen = chosenTabs.length === 0 && windowIds.length === 0 && tabGroups.length === 0;
+  const title = hasGroups ? 'Tabs, windows, and groups' : hasWindows ? 'Tabs and windows' : 'Tabs';
+  const things = hasGroups ? 'tabs, windows, or groups' : hasWindows ? 'tabs or windows' : 'tabs';
+  const closed = hasWindows
+    ? 'Closed tabs and windows are removed automatically.'
+    : 'Closed tabs are removed automatically.';
 
   return (
-    <section aria-label={hasWindows ? 'Tabs and windows' : 'Tabs'} className="space-y-1.5">
+    <section aria-label={title} className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-          {hasWindows ? 'Tabs and windows' : 'Tabs'}
-        </h3>
+        <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-200">{title}</h3>
         <Switch
           label={`Only apply to chosen ${things}`}
           checked={limited}
@@ -102,7 +164,7 @@ export default function TabFilter({ tabIds, windowIds, openTabs, onChange }: Tab
             onChange(
               on
                 ? { tabIds: activeTabId !== null ? [activeTabId] : [] }
-                : { tabIds: null, windowIds: [] },
+                : { tabIds: null, windowIds: [], tabGroups: [] },
             )
           }
         />
@@ -113,14 +175,13 @@ export default function TabFilter({ tabIds, windowIds, openTabs, onChange }: Tab
         </p>
       ) : nothingChosen ? (
         <p className="text-xs leading-relaxed text-amber-700 dark:text-amber-400">
-          No {things} chosen, so this profile doesn&apos;t apply anywhere. Closed {things} are
-          removed automatically.
+          Nothing chosen, so this profile doesn&apos;t apply anywhere. {closed}
         </p>
       ) : (
         <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-          Only applies in these {things}
-          {windowIds.length > 0 && ', including tabs opened in these windows later'}. Closed{' '}
-          {things} are removed automatically.
+          Only applies in these {things.replace(' or ', ' and ')}
+          {(windowIds.length > 0 || tabGroups.length > 0) && ', including tabs added to them later'}
+          . {closed}
         </p>
       )}
 
@@ -128,6 +189,21 @@ export default function TabFilter({ tabIds, windowIds, openTabs, onChange }: Tab
         <>
           {!nothingChosen && (
             <ul className="space-y-1">
+              {tabGroups.map((ref, index) => {
+                const open = openGroupFor(ref);
+                return (
+                  <li key={`group-${index}`} className={rowClass}>
+                    <GroupSwatch color={open?.color} />
+                    <span className="min-w-0 flex-1 truncate text-xs">
+                      {open ? groupLabel(open) : `${ref.title || 'Unnamed group'} · not open`}
+                    </span>
+                    {open && open.id === activeGroupId && <Chip>This tab&apos;s group</Chip>}
+                    <IconButton label="Remove group" onClick={() => removeGroup(ref)}>
+                      <X aria-hidden size={14} />
+                    </IconButton>
+                  </li>
+                );
+              })}
               {windowIds.map((id) => (
                 <li key={`window-${id}`} className={rowClass}>
                   <AppWindow aria-hidden size={14} className="shrink-0 text-slate-400" />
@@ -181,7 +257,39 @@ export default function TabFilter({ tabIds, windowIds, openTabs, onChange }: Tab
                 onAdd={addWindow}
               />
             )}
+            {canAddActiveGroup && (
+              <button
+                type="button"
+                onClick={() => addGroup(activeGroupId)}
+                className={linkButtonClass}
+              >
+                + Add this tab&apos;s group
+              </button>
+            )}
+            {groupsNeedAccess ? (
+              <button
+                type="button"
+                onClick={() => void onRequestGroupAccess()}
+                className={linkButtonClass}
+              >
+                + Add a tab group…
+              </button>
+            ) : (
+              hasGroups &&
+              ready && (
+                <AddMenu
+                  label="+ Add another group"
+                  items={otherGroups.map((g) => ({ id: g.id, label: groupLabel(g) }))}
+                  onAdd={addGroup}
+                />
+              )
+            )}
           </div>
+          {groupsNeedAccess && (
+            <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+              Adding a tab group asks your browser for access to tab groups first.
+            </p>
+          )}
         </>
       )}
     </section>

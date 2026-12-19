@@ -23,8 +23,21 @@ function profileResourceTypes(profile: Profile): ResourceType[] {
     : ALL_RESOURCE_TYPES;
 }
 
-/** Open tabs by window id, used to expand a profile's windows into tabs. */
-export type WindowTabs = ReadonlyMap<number, readonly number[]>;
+/** Open tabs by window and group, used to expand a profile's windows and groups into tabs. */
+export interface TabScope {
+  /** Open tabs by window id. */
+  windowTabs: ReadonlyMap<number, readonly number[]>;
+  /** Grouped tabs by tab group id. */
+  groupTabs: ReadonlyMap<number, readonly number[]>;
+  /** Open tab groups' titles by id, if the browser shared them. */
+  groupTitles: ReadonlyMap<number, string>;
+}
+
+export const EMPTY_TAB_SCOPE: TabScope = {
+  windowTabs: new Map(),
+  groupTabs: new Map(),
+  groupTitles: new Map(),
+};
 
 /**
  * Whether a profile can apply at all: a tab-limited profile needs a tab or
@@ -32,7 +45,10 @@ export type WindowTabs = ReadonlyMap<number, readonly number[]>;
  */
 function canApply(profile: Profile, now: number): boolean {
   const hasTabs =
-    profile.tabIds === null || profile.tabIds.length > 0 || profile.windowIds.length > 0;
+    profile.tabIds === null ||
+    profile.tabIds.length > 0 ||
+    profile.windowIds.length > 0 ||
+    profile.tabGroups.length > 0;
   return hasTabs && !isExpired(profile, now);
 }
 
@@ -61,12 +77,20 @@ export function getActiveProfiles(state: AppState, now: number = Date.now()): Pr
 
 /**
  * The tabs a tab-limited profile applies to: its own tabs plus every open tab in
- * its windows. `null` means every tab.
+ * its windows and groups. A group matches by id, or by title if it has one, so
+ * it's found again after a restart. `null` means every tab.
  */
-export function profileTabIds(profile: Profile, windowTabs: WindowTabs): number[] | null {
+export function profileTabIds(profile: Profile, scope: TabScope): number[] | null {
   if (profile.tabIds === null) return null;
-  const fromWindows = profile.windowIds.flatMap((id) => windowTabs.get(id) ?? []);
-  return [...new Set([...profile.tabIds, ...fromWindows])];
+  const fromWindows = profile.windowIds.flatMap((id) => scope.windowTabs.get(id) ?? []);
+  const groupIds = new Set<number>();
+  for (const ref of profile.tabGroups) {
+    if (scope.groupTabs.has(ref.id)) groupIds.add(ref.id);
+    if (ref.title === '') continue;
+    for (const [id, title] of scope.groupTitles) if (title === ref.title) groupIds.add(id);
+  }
+  const fromGroups = [...groupIds].flatMap((id) => scope.groupTabs.get(id) ?? []);
+  return [...new Set([...profile.tabIds, ...fromWindows, ...fromGroups])];
 }
 
 /**
@@ -88,14 +112,14 @@ export function profileTabIds(profile: Profile, windowTabs: WindowTabs): number[
 export function compileRules(
   state: AppState,
   now: number = Date.now(),
-  windowTabs: WindowTabs = new Map(),
+  tabScope: TabScope = EMPTY_TAB_SCOPE,
 ): DnrRule[] {
   const rules: DnrRule[] = [];
   const push = (rule: Omit<DnrRule, 'id'>) => rules.push({ id: rules.length + 1, ...rule });
 
   getActiveProfiles(state, now).forEach((profile, index) => {
-    const tabIds = profileTabIds(profile, windowTabs);
-    // Its windows may have no tabs listed yet; the browser rejects an empty list.
+    const tabIds = profileTabIds(profile, tabScope);
+    // Its windows and groups may have no tabs; the browser rejects an empty list.
     if (tabIds?.length === 0) return;
     const requestHeaders = mergeCookies(
       compileHeaders(profile.requestHeaders, 'request'),

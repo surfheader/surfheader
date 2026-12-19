@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createDefaultState, createProfile } from './factories';
-import { pruneTabIds, pruneWindowIds } from './tabFilter';
+import { pruneTabIds, pruneWindowIds, reconcileTabGroups } from './tabFilter';
 
 describe('pruneTabIds', () => {
   it('drops tabs that fail the check, leaving unlimited profiles alone', () => {
@@ -32,5 +32,52 @@ describe('pruneWindowIds', () => {
 
     expect(pruneWindowIds(state, (id) => id !== 2).profiles[0]!.windowIds).toEqual([1]);
     expect(pruneWindowIds(state, () => true)).toBe(state);
+  });
+});
+
+describe('reconcileTabGroups', () => {
+  const stateWithGroups = (tabGroups: { id: number; title: string }[]) => ({
+    ...createDefaultState(),
+    profiles: [createProfile(0, { tabIds: [], tabGroups })],
+  });
+  const groupsOf = (state: ReturnType<typeof stateWithGroups>) => state.profiles[0]!.tabGroups;
+
+  it('follows renames of open groups', () => {
+    const state = stateWithGroups([{ id: 1, title: 'Old' }]);
+    expect(groupsOf(reconcileTabGroups(state, [{ id: 1, title: 'New' }]))).toEqual([
+      { id: 1, title: 'New' },
+    ]);
+  });
+
+  it('keeps closed named groups to find by title, and drops unnamed ones', () => {
+    const state = stateWithGroups([
+      { id: 1, title: 'Work' },
+      { id: 2, title: '' },
+    ]);
+    expect(groupsOf(reconcileTabGroups(state, []))).toEqual([{ id: -1, title: 'Work' }]);
+    expect(groupsOf(reconcileTabGroups(state, [{ id: 7, title: 'Work' }]))).toEqual([
+      { id: 7, title: 'Work' },
+    ]);
+  });
+
+  it('after a restart, finds groups by title only, since ids are reused', () => {
+    const state = stateWithGroups([
+      { id: 1, title: 'Work' },
+      { id: 2, title: 'Docs' },
+    ]);
+    const open = [
+      { id: 1, title: 'Something else' },
+      { id: 5, title: 'Docs' },
+      { id: 6, title: 'Docs' },
+    ];
+    expect(groupsOf(reconcileTabGroups(state, open, true))).toEqual([
+      { id: -1, title: 'Work' },
+      { id: -1, title: 'Docs' },
+    ]);
+  });
+
+  it('returns the same state when nothing changes', () => {
+    const state = stateWithGroups([{ id: 1, title: 'Work' }]);
+    expect(reconcileTabGroups(state, [{ id: 1, title: 'Work' }])).toBe(state);
   });
 });

@@ -30,11 +30,12 @@ import type { ImportResult } from './types';
  * code is used.
  */
 
-/** Legacy features SurfHeader doesn't support yet (singular label), reported when present. */
-const UNSUPPORTED_LISTS: Record<string, string> = {
-  setCookieHeaders: 'Set-Cookie modification',
-  tabGroupFilters: 'tab group filter',
-  windowFilters: 'window filter',
+/** Legacy lists that are skipped (singular label, and why), reported when present. */
+const SKIPPED_LISTS: Record<string, [label: string, reason: string]> = {
+  setCookieHeaders: ['Set-Cookie modification', 'not supported yet'],
+  // Their ids only meant something in the browser session that exported them.
+  tabGroupFilters: ['tab group filter', 'choose the groups again'],
+  windowFilters: ['window filter', 'choose the windows again'],
 };
 
 /** Whether parsed JSON looks like a legacy ModHeader export (one profile or a list). */
@@ -68,9 +69,9 @@ function convertProfile(raw: JsonRecord, index: number, warnings: string[]): Pro
       sendEmptyValue: asBoolean(header.sendEmptyHeader, profileSendEmpty),
     });
 
-  for (const [key, label] of Object.entries(UNSUPPORTED_LISTS)) {
+  for (const [key, [label, reason]] of Object.entries(SKIPPED_LISTS)) {
     const count = asRecords(raw[key]).length;
-    if (count > 0) note(`skipped ${count} ${label}${count === 1 ? '' : 's'} (not supported yet)`);
+    if (count > 0) note(`skipped ${count} ${label}${count === 1 ? '' : 's'} (${reason})`);
   }
   if (Array.isArray(raw.filters) && raw.filters.length > 0) {
     note('skipped filters saved in an old ModHeader format');
