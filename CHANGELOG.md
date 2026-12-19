@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.5.0](https://github.com/surfheader/surfheader/compare/v0.4.0...v0.5.0) (2026-12-19)
+
+
+### Features
+
+* Limit profiles to tab groups ([#73](https://github.com/surfheader/surfheader/issues/73)) ([9d97923](https://github.com/surfheader/surfheader/commit/9d97923c1f2a0e8304317747ebd92257015ebafc))
+* Limit profiles to windows ([#72](https://github.com/surfheader/surfheader/issues/72)) ([58f59e5](https://github.com/surfheader/surfheader/commit/58f59e50b6136864ecc5c30c347f5cebef490dbe))
+* Set cookies from responses ([#66](https://github.com/surfheader/surfheader/issues/66)) ([3ad312f](https://github.com/surfheader/surfheader/commit/3ad312f7eb4ba4d78be0b8295a6586e7403dc2f7))
+
+
+### Fixes
+
+* Use every `Set-Cookie` response header row ([#69](https://github.com/surfheader/surfheader/issues/69)) ([471c4e0](https://github.com/surfheader/surfheader/commit/471c4e0e066f4f4c1b5f66b8a0bfd6b480d5013e))
+
 ## [0.4.0](https://github.com/surfheader/surfheader/compare/v0.3.0...v0.4.0) (2026-12-13)
 
 
