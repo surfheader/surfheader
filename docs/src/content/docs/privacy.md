@@ -31,7 +31,7 @@ Those checks are made by the browser, not by SurfHeader, and are covered by the 
 ## How permissions are used
 
 - **Access to all websites:** lets your rules apply to whichever sites you choose. SurfHeader doesn't read page content.
-- **Open tabs:** when you limit a profile to certain tabs, SurfHeader lists your open tabs' titles and addresses so you can pick them. It only uses them on screen and doesn't save them. It keeps only the chosen tabs' numeric IDs, and only until those tabs close.
+- **Open tabs and windows:** when you limit a profile to certain tabs or windows, SurfHeader lists your open tabs' titles and addresses, and which window each is in, so you can pick them. It only uses them on screen and to apply the profile, and doesn't save them. It keeps only the chosen tabs' and windows' numeric IDs, and only until they close.
 - **Storage:** saves your profiles and settings locally, and in your browser's sync storage if you turn on sync.
 - **Alarms and context menus:** turn profiles off when a time limit runs out, and add the **Pause header changes** menu item.
 

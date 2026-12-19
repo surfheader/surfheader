@@ -23,12 +23,16 @@ function profileResourceTypes(profile: Profile): ResourceType[] {
     : ALL_RESOURCE_TYPES;
 }
 
+/** Open tabs by window id, used to expand a profile's windows into tabs. */
+export type WindowTabs = ReadonlyMap<number, readonly number[]>;
+
 /**
- * Whether a profile can apply at all: a tab-limited profile needs a tab left,
- * and a timed profile must not have expired.
+ * Whether a profile can apply at all: a tab-limited profile needs a tab or
+ * window left, and a timed profile must not have expired.
  */
 function canApply(profile: Profile, now: number): boolean {
-  const hasTabs = profile.tabIds === null || profile.tabIds.length > 0;
+  const hasTabs =
+    profile.tabIds === null || profile.tabIds.length > 0 || profile.windowIds.length > 0;
   return hasTabs && !isExpired(profile, now);
 }
 
@@ -56,6 +60,16 @@ export function getActiveProfiles(state: AppState, now: number = Date.now()): Pr
 }
 
 /**
+ * The tabs a tab-limited profile applies to: its own tabs plus every open tab in
+ * its windows. `null` means every tab.
+ */
+export function profileTabIds(profile: Profile, windowTabs: WindowTabs): number[] | null {
+  if (profile.tabIds === null) return null;
+  const fromWindows = profile.windowIds.flatMap((id) => windowTabs.get(id) ?? []);
+  return [...new Set([...profile.tabIds, ...fromWindows])];
+}
+
+/**
  * Compiles app state into `declarativeNetRequest` session rules.
  *
  * Each active profile with applicable headers, cookies, or redirects gets a priority
@@ -71,11 +85,18 @@ export function getActiveProfiles(state: AppState, now: number = Date.now()): Pr
  *   every rule below a matching `allow`, so an excluded URL skips this profile
  *   and all lower-priority ones.
  */
-export function compileRules(state: AppState, now: number = Date.now()): DnrRule[] {
+export function compileRules(
+  state: AppState,
+  now: number = Date.now(),
+  windowTabs: WindowTabs = new Map(),
+): DnrRule[] {
   const rules: DnrRule[] = [];
   const push = (rule: Omit<DnrRule, 'id'>) => rules.push({ id: rules.length + 1, ...rule });
 
   getActiveProfiles(state, now).forEach((profile, index) => {
+    const tabIds = profileTabIds(profile, windowTabs);
+    // Its windows may have no tabs listed yet; the browser rejects an empty list.
+    if (tabIds?.length === 0) return;
     const requestHeaders = mergeCookies(
       compileHeaders(profile.requestHeaders, 'request'),
       profile.cookies,
@@ -106,7 +127,7 @@ export function compileRules(state: AppState, now: number = Date.now()): DnrRule
       }),
       ...(initiators.length > 0 && { initiatorDomains: initiators }),
       ...(excludedInitiators.length > 0 && { excludedInitiatorDomains: excludedInitiators }),
-      ...(profile.tabIds !== null && { tabIds: profile.tabIds }),
+      ...(tabIds !== null && { tabIds }),
     };
     if (hasHeaders) {
       const includes = getActivePatterns(profile.urlFilters, 'include');

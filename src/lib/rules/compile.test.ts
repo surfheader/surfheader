@@ -314,6 +314,31 @@ describe('compileRules with tab filters', () => {
     expect(getActiveProfiles(state).map((p) => p.id)).toEqual([b.id]);
     expect(compileRules(state)).toHaveLength(1);
   });
+
+  it("adds the tabs in the profile's windows, once each", () => {
+    const profile = profileWith(0, { tabIds: [4], windowIds: [1, 2] });
+    const windowTabs = new Map([
+      [1, [4, 5]],
+      [2, [6]],
+      [3, [7]],
+    ]);
+    const [rule] = compileRules(stateWith([profile]), Date.now(), windowTabs);
+    expect(rule!.condition.tabIds).toEqual([4, 5, 6]);
+  });
+
+  it('applies a profile limited only to windows, and skips it until their tabs are known', () => {
+    const profile = profileWith(0, { tabIds: [], windowIds: [1] });
+    const state = stateWith([profile]);
+    expect(getActiveProfiles(state)).toHaveLength(1);
+    expect(compileRules(state, Date.now(), new Map([[1, [8]]]))[0]!.condition.tabIds).toEqual([8]);
+    expect(compileRules(state)).toEqual([]);
+  });
+
+  it('ignores windows when the profile applies to every tab', () => {
+    const profile = profileWith(0, { windowIds: [1] });
+    const [rule] = compileRules(stateWith([profile]), Date.now(), new Map([[1, [8]]]));
+    expect(rule!.condition).not.toHaveProperty('tabIds');
+  });
 });
 
 describe('time limits', () => {

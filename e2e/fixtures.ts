@@ -50,7 +50,15 @@ export const test = base.extend<Fixtures>({
     await use(async (overrides, { paused = false } = {}) => {
       const profiles = overrides.map((o, i) => createProfile(i, { requestHeaders: [], ...o }));
       const state: AppState = { profiles, selectedProfileId: profiles[0]!.id, paused };
-      const expected = compileRules(state);
+      // Profiles limited to windows also cover those windows' open tabs.
+      const tabs = await background.evaluate(async () =>
+        (await chrome.tabs.query({})).map((t) => ({ id: t.id!, windowId: t.windowId! })),
+      );
+      const windowTabs = new Map<number, number[]>();
+      for (const { id, windowId } of tabs) {
+        windowTabs.set(windowId, [...(windowTabs.get(windowId) ?? []), id]);
+      }
+      const expected = compileRules(state, Date.now(), windowTabs);
 
       // On first start the background saves a default state. Wait for it, or
       // it can overwrite the state saved below.

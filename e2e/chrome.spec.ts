@@ -276,6 +276,46 @@ test.describe('filters', () => {
     expect((await fetchEcho(other, `${server.origin}/echo`))['x-surfheader']).toBeUndefined();
   });
 
+  test('windows limit which tabs change, including tabs opened later', async ({
+    context,
+    background,
+    server,
+    applyProfiles,
+  }) => {
+    const other = await context.newPage();
+    await other.goto(`${server.origin}/blank?tab=other`);
+    const windowId = await background.evaluate(
+      async (url) => (await chrome.windows.create({ url }))!.id!,
+      `${server.origin}/blank?tab=chosen`,
+    );
+    const pageWith = async (query: string) => {
+      await expect.poll(() => context.pages().some((p) => p.url().endsWith(query))).toBe(true);
+      const page = context.pages().find((p) => p.url().endsWith(query))!;
+      await page.waitForLoadState();
+      return page;
+    };
+    const chosen = await pageWith('tab=chosen');
+
+    await applyProfiles([
+      {
+        requestHeaders: [createHeaderRule({ name: 'X-SurfHeader', value: 'hello' })],
+        tabIds: [],
+        windowIds: [windowId],
+      },
+    ]);
+    expect((await fetchEcho(chosen, `${server.origin}/echo`))['x-surfheader']).toBe('hello');
+    expect((await fetchEcho(other, `${server.origin}/echo`))['x-surfheader']).toBeUndefined();
+
+    await background.evaluate(({ windowId, url }) => chrome.tabs.create({ windowId, url }), {
+      windowId,
+      url: `${server.origin}/blank?tab=later`,
+    });
+    const later = await pageWith('tab=later');
+    await expect
+      .poll(async () => (await fetchEcho(later, `${server.origin}/echo`))['x-surfheader'])
+      .toBe('hello');
+  });
+
   test('a time limit turns the profile off when it runs out', async ({
     context,
     background,

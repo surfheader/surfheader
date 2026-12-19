@@ -5,10 +5,10 @@ import { hashValue } from './hash';
 
 /**
  * Profile fields that stay on each device: whether it's always on, its tab
- * limit (tab ids only exist in one browser session), and its time limit
- * (counted from when it was set).
+ * and window limit (their ids only exist in one browser session), and its time
+ * limit (counted from when it was set).
  */
-export const DEVICE_FIELDS = ['alwaysOn', 'tabIds', 'activeUntil'] as const;
+export const DEVICE_FIELDS = ['alwaysOn', 'tabIds', 'windowIds', 'activeUntil'] as const;
 
 type DeviceField = (typeof DEVICE_FIELDS)[number];
 
@@ -37,6 +37,7 @@ export function fromSyncedProfile(raw: JsonRecord, local: Profile | undefined): 
     ...profile,
     alwaysOn: local?.alwaysOn ?? false,
     tabIds: local?.tabIds ?? null,
+    windowIds: local?.windowIds ?? [],
     activeUntil: local?.activeUntil ?? null,
   };
 }

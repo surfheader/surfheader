@@ -120,12 +120,18 @@ describe('reconcile', () => {
 
   it("doesn't sync always-on, tab limits, or time limits", () => {
     const cloud = new Map<string, unknown>();
-    const local = profile('Local', { alwaysOn: true, tabIds: [4], activeUntil: 99 });
+    const local = profile('Local', {
+      alwaysOn: true,
+      tabIds: [4],
+      windowIds: [1],
+      activeUntil: 99,
+    });
     new Device(stateOf(local), cloud).sync();
 
     const stored = cloud.get(profileKey(local.id)) as { profile: Record<string, unknown> };
     expect(stored.profile).toEqual(toSyncedProfile(local));
     expect(stored.profile).not.toHaveProperty('alwaysOn');
+    expect(stored.profile).not.toHaveProperty('windowIds');
   });
 
   it("joins with the synced profiles, replacing this device's", () => {

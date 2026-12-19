@@ -312,7 +312,7 @@ describe('popup', () => {
   it('persists a tab limit for the tab the popup opened over', async () => {
     const user = await renderApp();
     await user.click(screen.getByRole('tab', { name: /Filters/ }));
-    await user.click(screen.getByRole('switch', { name: 'Only apply to chosen tabs' }));
+    await user.click(screen.getByRole('switch', { name: 'Only apply to chosen tabs and windows' }));
 
     expect(await screen.findByText('My app')).toBeTruthy();
     await waitFor(async () =>

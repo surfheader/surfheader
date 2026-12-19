@@ -5,9 +5,9 @@ import { replaceSessionRules, type SessionRulesApi } from '@/lib/background/sess
 import { browserPermissions } from '@/lib/permissions/browserPermissions';
 import { hasHostAccess, watchPermissions } from '@/lib/permissions/hostAccess';
 import { appState, updateAppState } from '@/lib/profiles/storage';
-import { pruneTabIds } from '@/lib/profiles/tabFilter';
+import { pruneTabIds, pruneWindowIds } from '@/lib/profiles/tabFilter';
 import type { AppState } from '@/lib/profiles/types';
-import { compileRules, getNextExpiry } from '@/lib/rules/compile';
+import { compileRules, getNextExpiry, type WindowTabs } from '@/lib/rules/compile';
 import { createSyncEngine, type SyncArea } from '@/lib/sync/engine';
 import { handleSyncRequest, isSyncRequest } from '@/lib/sync/messages';
 
@@ -49,11 +49,28 @@ async function scheduleExpiryAlarm(state: AppState): Promise<void> {
   else await browser.alarms.create(EXPIRY_ALARM, { when });
 }
 
+/** Whether any profile is limited to windows, so tab changes can change its rules. */
+function usesWindows(state: AppState): boolean {
+  return state.profiles.some((p) => p.tabIds !== null && p.windowIds.length > 0);
+}
+
+/** Open tabs grouped by window, for profiles limited to windows. */
+async function getWindowTabs(state: AppState): Promise<WindowTabs> {
+  const windowTabs = new Map<number, number[]>();
+  if (!usesWindows(state)) return windowTabs;
+  for (const tab of await browser.tabs.query({})) {
+    if (tab.id === undefined || tab.windowId === undefined) continue;
+    windowTabs.set(tab.windowId, [...(windowTabs.get(tab.windowId) ?? []), tab.id]);
+  }
+  return windowTabs;
+}
+
 async function sync(state: AppState): Promise<void> {
   try {
     await scheduleExpiryAlarm(state);
     // Rules are applied either way, so they take effect the moment site access is granted.
-    await replaceSessionRules(sessionRules, compileRules(state));
+    const rules = compileRules(state, Date.now(), await getWindowTabs(state));
+    await replaceSessionRules(sessionRules, rules);
     await applyBadge(getBadge(state, await hasHostAccess(browserPermissions)));
   } catch (error) {
     console.error('SurfHeader: failed to apply header changes', error);
@@ -69,10 +86,23 @@ async function pruneTabs(keep: (tabId: number) => boolean): Promise<void> {
   if (next !== state) await appState.setValue(next);
 }
 
-/** Tab ids don't survive a restart (and closes can be missed), so keep only open tabs. */
+/** Removes window ids that fail `keep` from profiles, writing only if something changed. */
+async function pruneWindows(keep: (windowId: number) => boolean): Promise<void> {
+  const state = await appState.getValue();
+  const next = pruneWindowIds(state, keep);
+  if (next !== state) await appState.setValue(next);
+}
+
+/**
+ * Tab and window ids don't survive a restart (and closes can be missed), so
+ * keep only open ones.
+ */
 async function pruneClosedTabs(): Promise<void> {
-  const open = new Set((await browser.tabs.query({})).map((tab) => tab.id));
-  await pruneTabs((id) => open.has(id));
+  const tabs = await browser.tabs.query({});
+  const openTabs = new Set(tabs.map((tab) => tab.id));
+  const openWindows = new Set(tabs.map((tab) => tab.windowId));
+  await pruneTabs((id) => openTabs.has(id));
+  await pruneWindows((id) => openWindows.has(id));
 }
 
 function setPaused(paused: boolean): Promise<AppState> {
@@ -132,6 +162,16 @@ export default defineBackground(() => {
   });
 
   browser.tabs.onRemoved.addListener((closedId) => void pruneTabs((id) => id !== closedId));
+  // A window's tabs change as tabs open, close, or move between windows.
+  const resyncForWindows = () =>
+    void appState.getValue().then((state) => {
+      if (usesWindows(state)) void scheduleSync(state);
+    });
+  browser.tabs.onCreated.addListener(resyncForWindows);
+  browser.tabs.onAttached.addListener(resyncForWindows);
+  browser.tabs.onRemoved.addListener(resyncForWindows);
+  // Firefox for Android has no windows API.
+  browser.windows?.onRemoved.addListener((closedId) => void pruneWindows((id) => id !== closedId));
 
   // Session rules don't survive a browser restart, so re-apply on startup.
   void pruneClosedTabs().finally(() => void appState.getValue().then(scheduleSync));

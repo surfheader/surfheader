@@ -33,7 +33,7 @@ Profile names, badges, colors, headers, cookies, redirects, filters, and the ord
 These stay separate on each device:
 
 - **Always on**, so a profile can run in the background on one device and not another.
-- **Tabs** limits, since tabs only exist in one browser.
+- **Tabs and windows** limits, since tabs and windows only exist in one browser.
 - **Time limits**, since they count down from when you set them.
 - Pausing, the selected profile, and settings such as the theme.
 

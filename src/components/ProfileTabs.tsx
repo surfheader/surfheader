@@ -137,9 +137,10 @@ export default function ProfileTabs({ profile, openTabs, onEditList, onChange }:
               someHint="Only applies to requests with the selected methods."
             />
             <TabFilter
-              value={profile.tabIds}
+              tabIds={profile.tabIds}
+              windowIds={profile.windowIds}
               openTabs={openTabs}
-              onChange={(tabIds) => onChange({ tabIds })}
+              onChange={onChange}
             />
             <TimeLimit
               value={profile.activeUntil}

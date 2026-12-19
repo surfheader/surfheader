@@ -143,8 +143,11 @@ describe('parseSurfHeaderExport', () => {
   });
 
   it('exports a tab limit without its session-only tab ids, and imports it with none', () => {
-    const exported = JSON.parse(serializeExport([createProfile(0, { tabIds: [3, 4] })]));
+    const exported = JSON.parse(
+      serializeExport([createProfile(0, { tabIds: [3, 4], windowIds: [1] })]),
+    );
     expect(exported.profiles[0].tabIds).toEqual([]);
+    expect(exported.profiles[0].windowIds).toEqual([]);
 
     const result = parseSurfHeaderExport({
       format: 'surfheader',

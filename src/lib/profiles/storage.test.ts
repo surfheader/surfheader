@@ -40,6 +40,7 @@ describe('appState', () => {
       requestMethods: [],
       initiatorFilters: [],
       setCookies: [],
+      windowIds: [],
     });
   });
 
