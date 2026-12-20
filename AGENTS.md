@@ -39,6 +39,7 @@ pnpm build   # what CI runs
 - Write for users of the extension, not developers of it: what the feature does, how to use it, and its limits.
 - Pages appear in the sidebar automatically by folder. Set `sidebar.order` in a page's frontmatter to control its position.
 - Links to other docs pages include the `/surfheader/` base path, e.g. `/surfheader/getting-started/install/`.
+- When a change adds a feature or alters the privacy story, update the store listing text in `store/` (see `store/README.md`).
 - When a change alters what a screenshot shows, retake it with `pnpm screenshots` (see `scripts/screenshots/README.md`). Update `scripts/screenshots/fixtures.ts` if the demo profiles need the new feature.
 
 ## Pull requests
