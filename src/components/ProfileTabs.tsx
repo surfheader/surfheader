@@ -8,6 +8,7 @@ import { getActiveCookies } from '@/lib/rules/cookies';
 import { getActiveInitiators } from '@/lib/rules/initiators';
 import { getActivePatterns } from '@/lib/rules/urlFilters';
 import { RESPONSE_HEADER_PRESETS, applyPreset, isPresetApplied } from '@/lib/rules/presets';
+import { getActiveQueryParams } from '@/lib/rules/queryParams';
 import { getActiveRedirects } from '@/lib/rules/redirects';
 import { getActiveSetCookies } from '@/lib/rules/setCookies';
 import ChipFilter from './ChipFilter';
@@ -15,6 +16,7 @@ import CookieEditor from './CookieEditor';
 import HeaderEditor from './HeaderEditor';
 import HeaderPresetMenu from './HeaderPresetMenu';
 import InitiatorFilterEditor from './InitiatorFilterEditor';
+import QueryParamEditor from './QueryParamEditor';
 import RedirectEditor from './RedirectEditor';
 import SetCookieEditor from './SetCookieEditor';
 import TabFilter from './TabFilter';
@@ -31,16 +33,16 @@ export interface ProfileTabsProps {
 }
 
 /**
- * Lists with their own tab. Initiator filters live on the Filters tab, and
- * cookies to set on the Cookies tab.
+ * Lists with their own tab. Initiator filters live on the Filters tab, cookies
+ * to set on the Cookies tab, and query parameters on the URL tab.
  */
-type TabKey = Exclude<ProfileListKey, 'initiatorFilters' | 'setCookies'>;
+type TabKey = Exclude<ProfileListKey, 'initiatorFilters' | 'setCookies' | 'queryParams'>;
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: 'requestHeaders', label: 'Request' },
   { key: 'responseHeaders', label: 'Response' },
   { key: 'cookies', label: 'Cookies' },
-  { key: 'redirects', label: 'Redirects' },
+  { key: 'redirects', label: 'URL' },
   { key: 'urlFilters', label: 'Filters' },
 ];
 
@@ -57,7 +59,12 @@ function activeCount(profile: Profile, key: TabKey): number {
       (profile.activeUntil !== null ? 1 : 0)
     );
   }
-  if (key === 'redirects') return getActiveRedirects(profile.redirects).length;
+  if (key === 'redirects') {
+    return (
+      getActiveRedirects(profile.redirects).length +
+      getActiveQueryParams(profile.queryParams).length
+    );
+  }
   if (key === 'cookies') {
     return (
       getActiveCookies(profile.cookies).length + getActiveSetCookies(profile.setCookies).length
@@ -66,7 +73,7 @@ function activeCount(profile: Profile, key: TabKey): number {
   return profile[key].filter((r) => r.enabled && r.name.trim() !== '').length;
 }
 
-/** Tabbed editor for a profile's headers, cookies, redirects, and filters. */
+/** Tabbed editor for a profile's headers, cookies, URL changes, and filters. */
 export default function ProfileTabs({
   profile,
   openTabs,
@@ -169,10 +176,16 @@ export default function ProfileTabs({
             />
           </div>
         ) : activeKey === 'redirects' ? (
-          <RedirectEditor
-            redirects={profile.redirects}
-            onEdit={(edit) => onEditList('redirects', edit)}
-          />
+          <div className="space-y-5">
+            <RedirectEditor
+              redirects={profile.redirects}
+              onEdit={(edit) => onEditList('redirects', edit)}
+            />
+            <QueryParamEditor
+              params={profile.queryParams}
+              onEdit={(edit) => onEditList('queryParams', edit)}
+            />
+          </div>
         ) : (
           <HeaderEditor
             key={activeKey}

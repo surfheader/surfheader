@@ -3,6 +3,7 @@ import type { BrowserContext, Page, Worker } from '@playwright/test';
 import {
   createCookieRule,
   createHeaderRule,
+  createQueryParamRule,
   createRedirectRule,
   createSetCookieRule,
 } from '../src/lib/profiles/factories';
@@ -192,6 +193,65 @@ test.describe('redirects', () => {
     const page = await context.newPage();
     await page.goto(`${server.origin}/v2/users`);
     expect(page.url()).toBe(`${server.origin}/echo/version-2/users`);
+  });
+});
+
+test.describe('query parameters', () => {
+  test('sets, replaces, and removes query parameters', async ({
+    context,
+    server,
+    applyProfiles,
+  }) => {
+    await applyProfiles([
+      {
+        queryParams: [
+          createQueryParamRule({ name: 'debug', value: '1' }),
+          createQueryParamRule({ name: 'lang', value: 'en' }),
+          createQueryParamRule({ name: 'utm_source', operation: 'remove' }),
+          createQueryParamRule({ name: 'note', value: 'a b&c#d=é+' }),
+        ],
+      },
+    ]);
+    const page = await context.newPage();
+    await page.goto(`${server.origin}/echo?utm_source=mail&keep=1&lang=fr`);
+    const url = new URL(page.url());
+    expect(url.pathname).toBe('/echo');
+    expect(url.searchParams.get('debug')).toBe('1');
+    expect(url.searchParams.get('lang')).toBe('en');
+    expect(url.searchParams.get('keep')).toBe('1');
+    expect(url.searchParams.has('utm_source')).toBe(false);
+    // The browser encodes the value itself.
+    expect(url.search).toContain('note=a+b%26c%23d%3D%C3%A9%2B');
+    expect(url.searchParams.get('note')).toBe('a b&c#d=é+');
+  });
+
+  test('only changes a parameter the URL has when asked to', async ({
+    context,
+    server,
+    applyProfiles,
+  }) => {
+    await applyProfiles([
+      { queryParams: [createQueryParamRule({ name: 'lang', value: 'en', onlyIfPresent: true })] },
+    ]);
+    const page = await context.newPage();
+    await page.goto(`${server.origin}/echo?x=1`);
+    expect(page.url()).toBe(`${server.origin}/echo?x=1`);
+    await page.goto(`${server.origin}/echo?lang=fr`);
+    expect(page.url()).toBe(`${server.origin}/echo?lang=en`);
+  });
+
+  test('changes the query after a URL redirect', async ({ context, server, applyProfiles }) => {
+    await applyProfiles([
+      {
+        redirects: [
+          createRedirectRule({ from: `${server.origin}/old/`, to: `${server.origin}/echo/` }),
+        ],
+        queryParams: [createQueryParamRule({ name: 'debug', value: '1' })],
+      },
+    ]);
+    const page = await context.newPage();
+    await page.goto(`${server.origin}/old/path?q=1`);
+    expect(page.url()).toBe(`${server.origin}/echo/path?q=1&debug=1`);
   });
 });
 

@@ -3,6 +3,7 @@ import type {
   CookieRule,
   HeaderRule,
   Profile,
+  QueryParamRule,
   RedirectRule,
   SetCookieRule,
   UrlFilter,
@@ -73,6 +74,18 @@ export function createRedirectRule(overrides: Partial<RedirectRule> = {}): Redir
   return { id: createId(), enabled: true, from: '', to: '', regex: false, ...overrides };
 }
 
+export function createQueryParamRule(overrides: Partial<QueryParamRule> = {}): QueryParamRule {
+  return {
+    id: createId(),
+    enabled: true,
+    name: '',
+    value: '',
+    operation: 'set',
+    onlyIfPresent: false,
+    ...overrides,
+  };
+}
+
 /**
  * Creates a profile numbered after the existing ones, e.g. the third profile
  * is named "Profile 3" with short title "3" and the third accent color.
@@ -92,6 +105,7 @@ export function createProfile(existingCount: number, overrides: Partial<Profile>
     urlFilters: [],
     initiatorFilters: [],
     redirects: [],
+    queryParams: [],
     resourceTypes: [],
     requestMethods: [],
     tabIds: null,

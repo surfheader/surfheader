@@ -352,7 +352,7 @@ describe('popup', () => {
 
   it('persists redirects to the selected profile', async () => {
     const user = await renderApp();
-    await user.click(screen.getByRole('tab', { name: /Redirects/ }));
+    await user.click(screen.getByRole('tab', { name: /^URL/ }));
     await user.click(screen.getByRole('button', { name: '+ Add redirect' }));
     await user.type(screen.getByLabelText('Redirect from'), 'https://a.test');
     await user.type(screen.getByLabelText('Redirect to'), 'http://localhost:3000');
