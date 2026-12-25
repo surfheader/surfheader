@@ -2,7 +2,7 @@
 title: Sync
 description: Keep your profiles the same in every browser signed in to your Firefox or Google account.
 sidebar:
-  order: 7
+  order: 8
 ---
 
 Sync keeps your profiles the same in every browser where you use SurfHeader. It uses your browser's own sync, so your profiles travel through your Firefox or Google account. SurfHeader has no accounts or servers of its own. See the [privacy policy](/surfheader/privacy/#sync).
@@ -28,7 +28,7 @@ Firefox and Chrome don't sync with each other. To move profiles between them, us
 
 ## What syncs
 
-Profile names, badges, colors, headers, cookies, redirects, filters, and the order of the profile list all sync.
+Profile names, badges, colors, headers, cookies, redirects, query parameters, filters, and the order of the profile list all sync.
 
 These stay separate on each device:
 

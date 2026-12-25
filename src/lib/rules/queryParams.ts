@@ -6,8 +6,14 @@ export interface QueryParamProblem {
   message: string;
 }
 
-/** Control characters, including line breaks. */
-const CONTROL = /[\x00-\x1f\x7f]/;
+/** Whether `text` has a control character, such as a tab or line break. */
+function hasControl(text: string): boolean {
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    if (code < 0x20 || code === 0x7f) return true;
+  }
+  return false;
+}
 
 /**
  * Why a query parameter row can't be used, or `null` if it's fine (or still
@@ -19,10 +25,10 @@ export function getQueryParamProblem(rule: QueryParamRule): QueryParamProblem | 
   const setting = rule.operation === 'set';
   if (name === '' && (!setting || rule.value === '')) return null;
   if (name === '') return { field: 'name', message: 'Enter a parameter name' };
-  if (/\s/.test(name) || CONTROL.test(name)) {
+  if (/\s/.test(name) || hasControl(name)) {
     return { field: 'name', message: "Names can't contain spaces" };
   }
-  if (setting && CONTROL.test(rule.value)) {
+  if (setting && hasControl(rule.value)) {
     return { field: 'value', message: "Values can't contain line breaks" };
   }
   return null;

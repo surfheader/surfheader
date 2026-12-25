@@ -51,7 +51,7 @@ export default function QueryParamRow({
           aria-label="Parameter change"
           value={param.operation}
           onChange={(e) => onChange({ operation: e.target.value as QueryParamOperation })}
-          className={`${inputClass} shrink-0 font-sans`}
+          className={`${inputClass} w-20 shrink-0 font-sans`}
         >
           <option value="set">Set</option>
           <option value="remove">Remove</option>
@@ -67,9 +67,7 @@ export default function QueryParamRow({
             className={`${inputClass} flex-1`}
           />
         ) : (
-          <span className="flex-1 px-2 text-xs text-slate-400 dark:text-slate-500">
-            from every matching URL
-          </span>
+          <span aria-hidden className="flex-1" />
         )}
         <IconButton label="Remove query parameter" onClick={onRemove}>
           <X aria-hidden size={14} />

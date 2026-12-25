@@ -558,7 +558,6 @@ describe('ProfileTabs: filters', () => {
     await user.selectOptions(screen.getByLabelText('Parameter change'), 'remove');
     expect(screen.queryByLabelText('Parameter value')).toBeNull();
     expect(screen.queryByLabelText('Only if the URL already has it')).toBeNull();
-    expect(screen.getByText('from every matching URL')).toBeTruthy();
 
     await user.click(screen.getByRole('button', { name: 'Remove query parameter' }));
     expect(screen.getByText('No query parameters changed yet.')).toBeTruthy();

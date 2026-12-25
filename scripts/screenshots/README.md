@@ -24,7 +24,8 @@ Capture the `#root` element (the popup is 640 × 520) at 2× and save it to `doc
 | `response-headers.png`      | **Response** tab                                                                           |
 | `cookies.png`               | **Cookies** tab                                                                            |
 | `cookies-set.png`           | **Cookies** tab, options open on the second set cookie, scrolled to the bottom             |
-| `redirects.png`             | **Redirects** tab                                                                          |
+| `redirects.png`             | **URL** tab, top                                                                           |
+| `query-parameters.png`      | **URL** tab, scrolled to the bottom                                                        |
 | `filters-urls.png`          | **Filters** tab, top                                                                       |
 | `filters-sites.png`         | **Filters** tab, **+ Add site** with `app.example.com`, scrolled to **Only requests from** |
 | `filters-types-methods.png` | **Filters** tab, scrolled to **Request types**                                             |
