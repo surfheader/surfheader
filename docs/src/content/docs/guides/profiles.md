@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-A profile is a named set of header changes, redirects, and filters. You might keep one profile for a staging API key, another for testing CORS, and switch between them from the toolbar.
+A profile is a named set of header changes, cookies, redirects, query parameter changes, and filters. You might keep one profile for a staging API key, another for testing CORS, and switch between them from the toolbar.
 
 ## Open SurfHeader
 
@@ -46,7 +46,7 @@ Hover over a profile in the sidebar and drag the handle that appears on its righ
 
 ## Duplicate a profile
 
-Choose the **Duplicate profile** icon (two overlapping squares) next to the **Always on** switch. The copy appears below the original, named after it with **copy** added, and is selected so you can change it. It has the same headers, cookies, redirects, and filters, but **Always on** starts off so the two don't both apply.
+Choose the **Duplicate profile** icon (two overlapping squares) next to the **Always on** switch. The copy appears below the original, named after it with **copy** added, and is selected so you can change it. It has the same headers, cookies, redirects, query parameters, and filters, but **Always on** starts off so the two don't both apply.
 
 ## Delete a profile
 
@@ -54,7 +54,7 @@ Choose the **×** icon next to the **Always on** switch, then confirm with **Del
 
 ## Pause everything
 
-To stop all header changes and redirects without changing your profiles, do any of the following:
+To stop all changes without changing your profiles, do any of the following:
 
 - Choose the **Active** button at the top of SurfHeader so it switches to **Paused**.
 - Press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> (<kbd>Option</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> on macOS).
@@ -64,13 +64,13 @@ Do the same again to resume.
 
 ## Read the toolbar badge
 
-| Badge        | Meaning                                                                                                                                                 |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A number     | How many header changes and redirects are active across all applying profiles, in the selected profile's color. Hover the icon to see the profile name. |
-| Blank        | SurfHeader is running, but no header changes or redirects are active.                                                                                   |
-| **off**      | SurfHeader is paused.                                                                                                                                   |
-| Orange **!** | SurfHeader needs site access. See [Grant site access](/surfheader/getting-started/install/#grant-site-access).                                          |
-| Red **!**    | Header changes couldn't be applied. Hover the icon for the error.                                                                                       |
+| Badge        | Meaning                                                                                                                                                                          |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A number     | How many header, cookie, redirect, and query parameter changes are active across all applying profiles, in the selected profile's color. Hover the icon to see the profile name. |
+| Blank        | SurfHeader is running, but no changes are active.                                                                                                                                |
+| **off**      | SurfHeader is paused.                                                                                                                                                            |
+| Orange **!** | SurfHeader needs site access. See [Grant site access](/surfheader/getting-started/install/#grant-site-access).                                                                   |
+| Red **!**    | Header changes couldn't be applied. Hover the icon for the error.                                                                                                                |
 
 ## Change keyboard shortcuts
 

@@ -23,7 +23,8 @@ export default function RedirectEditor({ redirects, onEdit }: RedirectEditorProp
   };
 
   return (
-    <div className="space-y-2">
+    <section aria-label="Redirects" className="space-y-2">
+      <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-200">Redirects</h3>
       <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
         Sends requests that start with one URL to another, keeping the rest of the path, e.g.{' '}
         <code className={codeClass}>https://api.example.com</code> →{' '}
@@ -56,6 +57,6 @@ export default function RedirectEditor({ redirects, onEdit }: RedirectEditorProp
       >
         + Add redirect
       </button>
-    </div>
+    </section>
   );
 }

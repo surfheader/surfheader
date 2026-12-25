@@ -2,7 +2,7 @@
 title: Import and export
 description: Back up your profiles, move them to another browser, or bring them over from ModHeader.
 sidebar:
-  order: 6
+  order: 7
 ---
 
 Import and export live in **Settings**. Choose the **Settings** icon at the bottom of the profile sidebar to open them.
@@ -18,7 +18,7 @@ Under **Export profiles**, choose:
 - **Copy JSON** to copy every profile to the clipboard.
 - **Download .json** to save them as `surfheader-profiles-<date>.json`.
 
-The export includes every profile's settings, headers, cookies, redirects, and filters. Tab filters are kept, but their tabs aren't, because tabs only exist in the browser session they came from. After importing, choose the tabs again.
+The export includes every profile's settings, headers, cookies, redirects, query parameters, and filters. Tab filters are kept, but their tabs aren't, because tabs only exist in the browser session they came from. After importing, choose the tabs again.
 
 ## Import profiles
 

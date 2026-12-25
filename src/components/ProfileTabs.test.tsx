@@ -512,7 +512,7 @@ describe('ProfileTabs: filters', () => {
 
   it('adds a redirect, flags problems, and switches to regex mode', async () => {
     const user = setup();
-    await user.click(screen.getByRole('tab', { name: /Redirects/ }));
+    await user.click(screen.getByRole('tab', { name: /^URL/ }));
     expect(screen.getByText('No redirects in this profile yet.')).toBeTruthy();
 
     await user.click(screen.getByRole('button', { name: '+ Add redirect' }));
@@ -521,18 +521,46 @@ describe('ProfileTabs: filters', () => {
     await user.type(screen.getByLabelText('Redirect to'), 'http://localhost:3000');
     expect(screen.getByText('This would redirect in a loop')).toBeTruthy();
     expect(screen.getByLabelText('Redirect to').getAttribute('aria-invalid')).toBe('true');
-    expect(screen.getByRole('tab', { name: /Redirects/ }).textContent).not.toMatch(/\d/);
+    expect(screen.getByRole('tab', { name: /^URL/ }).textContent).not.toMatch(/\d/);
 
     await user.clear(screen.getByLabelText('Redirect from'));
     await user.type(screen.getByLabelText('Redirect from'), 'https://api.example.com');
     expect(screen.queryByText('This would redirect in a loop')).toBeNull();
-    expect(screen.getByRole('tab', { name: /Redirects/ }).textContent).toContain('1');
+    expect(screen.getByRole('tab', { name: /^URL/ }).textContent).toContain('1');
 
     await user.click(screen.getByRole('button', { name: 'Regex' }));
     expect(screen.getByRole('button', { name: 'Regex' }).getAttribute('aria-pressed')).toBe('true');
 
     await user.click(screen.getByRole('button', { name: 'Remove redirect' }));
     expect(screen.getByText('No redirects in this profile yet.')).toBeTruthy();
+  });
+
+  it('sets and removes query parameters, flags problems, and counts valid ones', async () => {
+    const user = setup();
+    await user.click(screen.getByRole('tab', { name: /^URL/ }));
+    expect(screen.getByText('No query parameters changed yet.')).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: '+ Add query parameter' }));
+    expect(document.activeElement).toBe(screen.getByLabelText('Parameter name'));
+    await user.type(screen.getByLabelText('Parameter name'), 'debug x');
+    expect(screen.getByText("Names can't contain spaces")).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /^URL/ }).textContent).not.toMatch(/\d/);
+
+    await user.clear(screen.getByLabelText('Parameter name'));
+    await user.type(screen.getByLabelText('Parameter name'), 'debug');
+    await user.type(screen.getByLabelText('Parameter value'), '1');
+    expect(screen.getByRole('tab', { name: /^URL/ }).textContent).toContain('1');
+    await user.click(screen.getByLabelText('Only if the URL already has it'));
+    expect(
+      (screen.getByLabelText('Only if the URL already has it') as HTMLInputElement).checked,
+    ).toBe(true);
+
+    await user.selectOptions(screen.getByLabelText('Parameter change'), 'remove');
+    expect(screen.queryByLabelText('Parameter value')).toBeNull();
+    expect(screen.queryByLabelText('Only if the URL already has it')).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Remove query parameter' }));
+    expect(screen.getByText('No query parameters changed yet.')).toBeTruthy();
   });
 
   it('adds response header presets once', async () => {

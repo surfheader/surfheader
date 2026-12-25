@@ -47,6 +47,24 @@ export interface RedirectRule {
   regex: boolean;
 }
 
+/** Whether a query parameter row sets its value or removes the parameter. */
+export type QueryParamOperation = 'set' | 'remove';
+
+/**
+ * Changes one query parameter on matching request URLs. The browser redirects
+ * the request to the changed URL, so the address bar shows it for pages.
+ */
+export interface QueryParamRule {
+  id: string;
+  enabled: boolean;
+  name: string;
+  /** Used when setting; an empty value sends `name=`. */
+  value: string;
+  operation: QueryParamOperation;
+  /** When setting, only change the parameter if the URL already has it. */
+  onlyIfPresent: boolean;
+}
+
 /**
  * A cookie added to matching requests, after any cookies the browser already
  * sends. It can't replace or remove a cookie the site set.
@@ -112,6 +130,7 @@ export interface Profile {
    */
   initiatorFilters: UrlFilter[];
   redirects: RedirectRule[];
+  queryParams: QueryParamRule[];
   /** Request types this profile applies to. Empty means every type. */
   resourceTypes: ResourceType[];
   /** Request methods this profile applies to. Empty means every method. */
