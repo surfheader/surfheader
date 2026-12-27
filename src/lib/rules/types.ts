@@ -17,6 +17,22 @@ export interface ModifyHeaderInfo {
   value?: string;
 }
 
+export interface QueryKeyValue {
+  key: string;
+  value: string;
+  /** Only replace the parameter if the URL already has it. */
+  replaceOnly?: boolean;
+}
+
+export interface QueryTransform {
+  addOrReplaceParams?: QueryKeyValue[];
+  removeParams?: string[];
+}
+
+export interface UrlTransform {
+  queryTransform: QueryTransform;
+}
+
 export interface DnrRule {
   id: number;
   priority: number;
@@ -26,7 +42,7 @@ export interface DnrRule {
         requestHeaders?: ModifyHeaderInfo[];
         responseHeaders?: ModifyHeaderInfo[];
       }
-    | { type: 'redirect'; redirect: { regexSubstitution: string } }
+    | { type: 'redirect'; redirect: { regexSubstitution: string } | { transform: UrlTransform } }
     | { type: 'allow' };
   condition: {
     resourceTypes: ResourceType[];

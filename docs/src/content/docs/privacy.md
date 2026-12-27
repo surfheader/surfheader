@@ -3,13 +3,13 @@ title: Privacy policy
 description: SurfHeader collects no data. Everything you set up stays in your browser.
 ---
 
-_Last updated: December 12, 2026_
+_Last updated: December 24, 2026_
 
 SurfHeader does not collect, store, or share any personal data. It has no SurfHeader accounts or servers, no analytics or telemetry, and no ads.
 
 ## What stays on your device
 
-Your profiles (headers, cookies, redirects, and filters) and your settings, such as the theme, are saved in your browser's local extension storage. They never leave your device unless you export them yourself or turn on sync. Uninstalling SurfHeader deletes them from this device.
+Your profiles (headers, cookies, redirects, query parameters, and filters) and your settings, such as the theme, are saved in your browser's local extension storage. They never leave your device unless you export them yourself or turn on sync. Uninstalling SurfHeader deletes them from this device.
 
 ## Sync
 

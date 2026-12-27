@@ -11,7 +11,7 @@ Fields for the listing in the [AMO Developer Hub](https://addons.mozilla.org/dev
 **Summary** (250 characters at most):
 
 ```text
-Modify HTTP request and response headers, cookies, and redirects for local development. Group changes into profiles, filter them by URL, tab, window, or tab group, and sync them through your Firefox account. No telemetry.
+Modify HTTP request and response headers, cookies, redirects, and query parameters for local development. Group changes into profiles, filter them by URL, tab, window, or tab group, and sync them through your Firefox account. No telemetry.
 ```
 
 **Description:**
@@ -22,6 +22,7 @@ SurfHeader changes the HTTP requests your browser makes, for local development a
 • Request and response headers: set, append to, or remove headers.
 • Cookies: send extra cookies with requests, or set cookies in the browser from responses.
 • Redirects: send requests from one URL to another, by prefix or regular expression.
+• Query parameters: set, replace, or remove URL query parameters, optionally only when the URL already has them.
 • Presets: remove or replace the Content Security Policy, allow framing, or allow CORS in one click.
 • Filters: limit a profile to certain URLs, sites, request types, or methods; to chosen tabs, windows, or tab groups; or have it switch itself off after a set time.
 • Always-on profiles, drag to reorder, and a badge showing how many changes are active.

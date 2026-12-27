@@ -3,6 +3,7 @@ import {
   createCookieRule,
   createHeaderRule,
   createProfile,
+  createQueryParamRule,
   createRedirectRule,
   createSetCookieRule,
   createUrlFilter,
@@ -66,7 +67,7 @@ describe('compileRules', () => {
     expect(compileRules(stateWith([profile]))).toEqual([
       {
         id: 1,
-        priority: 1,
+        priority: 2,
         action: {
           type: 'modifyHeaders',
           requestHeaders: [{ header: 'X-Profile-1', operation: 'set', value: 'on' }],
@@ -133,7 +134,7 @@ describe('compileRules with URL filters', () => {
       '*://localhost:3000/*',
       '||api.example.test^',
     ]);
-    expect(rules.every((r) => r.action.type === 'modifyHeaders' && r.priority === 1)).toBe(true);
+    expect(rules.every((r) => r.action.type === 'modifyHeaders' && r.priority === 2)).toBe(true);
     expect(rules.map((r) => r.id)).toEqual([1, 2]);
   });
 
@@ -156,10 +157,10 @@ describe('compileRules with URL filters', () => {
     });
     const [modify, allow] = compileRules(stateWith([profile]));
 
-    expect(modify).toMatchObject({ priority: 1, action: { type: 'modifyHeaders' } });
+    expect(modify).toMatchObject({ priority: 2, action: { type: 'modifyHeaders' } });
     expect(allow).toEqual({
       id: 2,
-      priority: 2,
+      priority: 3,
       action: { type: 'allow' },
       condition: { resourceTypes: ALL_RESOURCE_TYPES, regexFilter: '/health$' },
     });
@@ -421,7 +422,7 @@ describe('compileRules with redirects', () => {
     expect(compileRules(stateWith([profile]))).toEqual([
       {
         id: 1,
-        priority: 1,
+        priority: 2,
         action: { type: 'redirect', redirect: { regexSubstitution: 'http://localhost\\1' } },
         condition: {
           resourceTypes: ['xmlhttprequest'],
@@ -431,7 +432,7 @@ describe('compileRules with redirects', () => {
       },
       {
         id: 2,
-        priority: 2,
+        priority: 3,
         action: { type: 'allow' },
         condition: { resourceTypes: ['xmlhttprequest'], tabIds: [3], regexFilter: '/health$' },
       },
@@ -473,5 +474,70 @@ describe('compileRules with cookies to set', () => {
         { header: 'Set-Cookie', operation: 'append', value: 'b=2; HttpOnly' },
       ],
     });
+  });
+});
+
+describe('compileRules with query parameters', () => {
+  const debug = createQueryParamRule({ name: 'debug', value: '1' });
+  const queryTransform = { addOrReplaceParams: [{ key: 'debug', value: '1' }] };
+
+  it('compiles one redirect per include, below headers and URL redirects', () => {
+    const profile = profileWith(0, {
+      queryParams: [debug],
+      redirects: [createRedirectRule({ from: 'https://a.test', to: 'http://localhost' })],
+      urlFilters: [
+        createUrlFilter('include', { pattern: 'one.test' }),
+        createUrlFilter('include', { pattern: 'two.test' }),
+      ],
+    });
+    const rules = compileRules(stateWith([profile]));
+    const query = rules.filter(
+      (r) => r.action.type === 'redirect' && 'transform' in r.action.redirect,
+    );
+
+    expect(query).toEqual([
+      {
+        id: 1,
+        priority: 1,
+        action: { type: 'redirect', redirect: { transform: { queryTransform } } },
+        condition: { resourceTypes: ALL_RESOURCE_TYPES, urlFilter: 'one.test' },
+      },
+      {
+        id: 2,
+        priority: 1,
+        action: { type: 'redirect', redirect: { transform: { queryTransform } } },
+        condition: { resourceTypes: ALL_RESOURCE_TYPES, urlFilter: 'two.test' },
+      },
+    ]);
+    expect(rules.filter((r) => r.priority === 2).map((r) => r.action.type)).toEqual([
+      'modifyHeaders',
+      'modifyHeaders',
+      'redirect',
+    ]);
+  });
+
+  it('compiles a profile with only query parameters, scoped by its filters', () => {
+    const profile = profileWith(0, {
+      requestHeaders: [],
+      queryParams: [debug],
+      requestMethods: ['get'],
+      tabIds: [4],
+    });
+    expect(compileRules(stateWith([profile]))).toEqual([
+      {
+        id: 1,
+        priority: 1,
+        action: { type: 'redirect', redirect: { transform: { queryTransform } } },
+        condition: { resourceTypes: ALL_RESOURCE_TYPES, requestMethods: ['get'], tabIds: [4] },
+      },
+    ]);
+  });
+
+  it('skips a profile whose query parameter rows are all inactive', () => {
+    const profile = profileWith(0, {
+      requestHeaders: [],
+      queryParams: [createQueryParamRule({ name: 'x', enabled: false })],
+    });
+    expect(compileRules(stateWith([profile]))).toEqual([]);
   });
 });

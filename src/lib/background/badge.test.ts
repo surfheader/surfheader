@@ -4,6 +4,7 @@ import {
   createSetCookieRule,
   createHeaderRule,
   createProfile,
+  createQueryParamRule,
   createUrlFilter,
 } from '../profiles/factories';
 import type { AppState, Profile } from '../profiles/types';
@@ -38,6 +39,15 @@ describe('countActiveChanges', () => {
   it('counts each valid cookie to set as a change', () => {
     const setCookies = [createSetCookieRule({ name: 'a' }), createSetCookieRule({ name: 'b c' })];
     expect(countActiveChanges(state({ requestHeaders: [], setCookies }))).toBe(1);
+  });
+
+  it('counts each valid query parameter row as a change', () => {
+    const queryParams = [
+      createQueryParamRule({ name: 'debug', value: '1' }),
+      createQueryParamRule({ name: 'utm', operation: 'remove' }),
+      createQueryParamRule({ name: 'a b' }),
+    ];
+    expect(countActiveChanges(state({ requestHeaders: [], queryParams }))).toBe(2);
   });
 
   it('counts each header once even with several include filters', () => {

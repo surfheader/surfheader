@@ -62,6 +62,11 @@ export const appState = storage.defineItem<AppState>('local:appState', {
       ...state,
       profiles: state.profiles.map((profile) => ({ ...profile, tabGroups: [] })),
     }),
+    // v12: profiles can change query parameters.
+    12: (state: AppState) => ({
+      ...state,
+      profiles: state.profiles.map((profile) => ({ ...profile, queryParams: [] })),
+    }),
   },
 });
 

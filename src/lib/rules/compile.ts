@@ -3,6 +3,7 @@ import { REQUEST_METHODS } from '../profiles/requestMethods';
 import { RESOURCE_TYPES } from '../profiles/resourceTypes';
 import { mergeCookies } from './cookies';
 import { compileHeaders } from './headers';
+import { compileQueryParams } from './queryParams';
 import { getActiveRedirects } from './redirects';
 import { mergeSetCookies } from './setCookies';
 import type { DnrRule, ResourceType } from './types';
@@ -96,16 +97,20 @@ export function profileTabIds(profile: Profile, scope: TabScope): number[] | nul
 /**
  * Compiles app state into `declarativeNetRequest` session rules.
  *
- * Each active profile with applicable headers, cookies, or redirects gets a priority
- * band of two levels, higher for higher-precedence profiles (so the selected
- * profile wins conflicts). Every rule is limited to the profile's resource
- * types, request methods, initiating sites, and tabs (all by default).
+ * Each active profile with applicable headers, cookies, redirects, or query
+ * parameter changes gets a priority band of three levels, higher for
+ * higher-precedence profiles (so the selected profile wins conflicts). Every
+ * rule is limited to the profile's resource types, request methods,
+ * initiating sites, and tabs (all by default).
  *
- * - `modifyHeaders` rules at the lower level: one matching every URL, or one
+ * - Query parameter `redirect` rules at the lowest level: one matching every
+ *   URL, or one per include pattern. A request gets one redirect at a time, so
+ *   a URL redirect goes first and the query change applies to the new request.
+ * - `modifyHeaders` rules at the middle level: one matching every URL, or one
  *   per include pattern.
- * - `redirect` rules at the lower level, one per redirect. Each matches its own
- *   "from" pattern, so include patterns don't apply to them.
- * - `allow` rules at the upper level, one per exclude regex. The browser skips
+ * - URL `redirect` rules at the middle level, one per redirect. Each matches
+ *   its own "from" pattern, so include patterns don't apply to them.
+ * - `allow` rules at the top level, one per exclude regex. The browser skips
  *   every rule below a matching `allow`, so an excluded URL skips this profile
  *   and all lower-priority ones.
  */
@@ -131,9 +136,11 @@ export function compileRules(
     );
     const hasHeaders = requestHeaders.length > 0 || responseHeaders.length > 0;
     const redirects = getActiveRedirects(profile.redirects);
-    if (!hasHeaders && redirects.length === 0) return;
+    const queryTransform = compileQueryParams(profile.queryParams);
+    if (!hasHeaders && redirects.length === 0 && !queryTransform) return;
 
-    const modifyPriority = index * 2 + 1;
+    const queryPriority = index * 3 + 1;
+    const modifyPriority = queryPriority + 1;
     const action = {
       type: 'modifyHeaders' as const,
       ...(requestHeaders.length > 0 && { requestHeaders }),
@@ -153,14 +160,23 @@ export function compileRules(
       ...(excludedInitiators.length > 0 && { excludedInitiatorDomains: excludedInitiators }),
       ...(tabIds !== null && { tabIds }),
     };
+    // One rule matching every URL, or one per include pattern.
+    const includes = getActivePatterns(profile.urlFilters, 'include');
+    const conditions =
+      includes.length === 0 ? [scope] : includes.map((urlFilter) => ({ ...scope, urlFilter }));
+
+    if (queryTransform) {
+      for (const condition of conditions) {
+        push({
+          priority: queryPriority,
+          action: { type: 'redirect', redirect: { transform: { queryTransform } } },
+          condition,
+        });
+      }
+    }
+
     if (hasHeaders) {
-      const includes = getActivePatterns(profile.urlFilters, 'include');
-      if (includes.length === 0) {
-        push({ priority: modifyPriority, action, condition: scope });
-      }
-      for (const urlFilter of includes) {
-        push({ priority: modifyPriority, action, condition: { ...scope, urlFilter } });
-      }
+      for (const condition of conditions) push({ priority: modifyPriority, action, condition });
     }
 
     for (const { regexFilter, regexSubstitution } of redirects) {

@@ -5,18 +5,18 @@ sidebar:
   order: 4
 ---
 
-A redirect sends requests for one URL somewhere else. For example, you can point a page's API calls at a server on your machine without changing the page. Open a profile's **Redirects** tab to set them up. The number next to the tab counts the redirects in use.
+A redirect sends requests for one URL somewhere else. For example, you can point a page's API calls at a server on your machine without changing the page. Redirects are on a profile's **URL** tab, above [query parameters](/surfheader/guides/query-parameters/). The number next to the tab counts the redirects and query parameter changes in use.
 
 ## Add a redirect
 
-1. Select a profile and open **Redirects**.
-2. Choose **+ Add redirect**.
+1. Select a profile and open **URL**.
+2. Under **Redirects**, choose **+ Add redirect**.
 3. In the first box, enter the URL to redirect from.
 4. In the second box, enter the URL to redirect to.
 
 Use the switch at the start of a row to turn a redirect off without deleting it, or choose the **×** to delete it.
 
-![Redirects tab with a prefix redirect and a regex redirect](../../../assets/screenshots/redirects.png)
+![URL tab with a prefix redirect and a regex redirect](../../../assets/screenshots/redirects.png)
 
 ## Prefix redirects
 
@@ -44,6 +44,6 @@ Lookarounds and backreferences aren't supported. SurfHeader doesn't check regex 
 
 Redirects follow the profile's [request types](/surfheader/guides/filters/#request-types), [request methods](/surfheader/guides/filters/#request-methods), [sites making the request](/surfheader/guides/filters/#requests-from-sites), [tabs, windows, and groups](/surfheader/guides/filters/#tabs-windows-and-groups), [time limit](/surfheader/guides/filters/#time-limit), and [exclude regexes](/surfheader/guides/filters/#never-apply-to-exclude-regexes). Include patterns don't apply, since each redirect already says which URLs it matches.
 
-The redirected request still gets the profile's header changes.
+The redirected request still gets the profile's header changes and [query parameter changes](/surfheader/guides/query-parameters/).
 
 Redirects count toward the number on the toolbar badge.

@@ -182,6 +182,31 @@ describe('parseSurfHeaderExport', () => {
     ]);
   });
 
+  it('imports query parameters, repairing malformed fields', () => {
+    const result = parseSurfHeaderExport({
+      format: 'surfheader',
+      version: 1,
+      profiles: [
+        {
+          queryParams: [
+            { name: 'debug', value: '1', onlyIfPresent: true },
+            { name: 'utm_source', operation: 'remove' },
+            { name: 'x', operation: 'rename', enabled: 'no' },
+            'junk',
+          ],
+        },
+        {},
+      ],
+    });
+    if ('error' in result) throw new Error(result.error);
+    expect(result.profiles[0]!.queryParams).toMatchObject([
+      { enabled: true, name: 'debug', value: '1', operation: 'set', onlyIfPresent: true },
+      { enabled: true, name: 'utm_source', operation: 'remove', onlyIfPresent: false },
+      { enabled: true, name: 'x', operation: 'set' },
+    ]);
+    expect(result.profiles[1]!.queryParams).toEqual([]);
+  });
+
   it('imports cookies, repairing malformed fields', () => {
     const result = parseSurfHeaderExport({
       format: 'surfheader',

@@ -6,7 +6,13 @@ export type ProfilePatch = Partial<Omit<Profile, 'id'>>;
 
 export type HeaderListKey = 'requestHeaders' | 'responseHeaders';
 export type ProfileListKey =
-  HeaderListKey | 'cookies' | 'setCookies' | 'urlFilters' | 'initiatorFilters' | 'redirects';
+  | HeaderListKey
+  | 'cookies'
+  | 'setCookies'
+  | 'urlFilters'
+  | 'initiatorFilters'
+  | 'redirects'
+  | 'queryParams';
 
 /**
  * Applies `edit` to one of a profile's lists, reading the list from `state`
@@ -54,6 +60,7 @@ export function duplicateProfile(state: AppState, id: string): AppState {
     urlFilters: fresh(original.urlFilters),
     initiatorFilters: fresh(original.initiatorFilters),
     redirects: fresh(original.redirects),
+    queryParams: fresh(original.queryParams),
     resourceTypes: [...original.resourceTypes],
     requestMethods: [...original.requestMethods],
     tabIds: original.tabIds && [...original.tabIds],

@@ -3,6 +3,7 @@ import { getActiveProfiles } from '../rules/compile';
 import { getActiveCookies } from '../rules/cookies';
 import { getActiveSetCookies } from '../rules/setCookies';
 import { compileHeaders } from '../rules/headers';
+import { getActiveQueryParams } from '../rules/queryParams';
 import { getActiveRedirects } from '../rules/redirects';
 
 export interface Badge {
@@ -16,9 +17,10 @@ const ERROR_COLOR = '#dc2626';
 const ACCESS_COLOR = '#d97706';
 
 /**
- * Header changes, cookies, and redirects across active profiles. Counted per profile
- * rather than per rule, since a profile with several include filters compiles
- * to several rules carrying the same headers.
+ * Header changes, cookies, redirects, and query parameter changes across
+ * active profiles. Counted per profile rather than per rule, since a profile
+ * with several include filters compiles to several rules carrying the same
+ * headers.
  */
 export function countActiveChanges(state: AppState, now: number = Date.now()): number {
   return getActiveProfiles(state, now).reduce(
@@ -28,7 +30,8 @@ export function countActiveChanges(state: AppState, now: number = Date.now()): n
       compileHeaders(profile.responseHeaders, 'response').length +
       getActiveCookies(profile.cookies).length +
       getActiveSetCookies(profile.setCookies).length +
-      getActiveRedirects(profile.redirects).length,
+      getActiveRedirects(profile.redirects).length +
+      getActiveQueryParams(profile.queryParams).length,
     0,
   );
 }

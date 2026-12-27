@@ -36,6 +36,7 @@ describe('appState', () => {
       tabIds: null,
       activeUntil: null,
       redirects: [],
+      queryParams: [],
       cookies: [],
       requestMethods: [],
       initiatorFilters: [],

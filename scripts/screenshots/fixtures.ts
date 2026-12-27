@@ -2,6 +2,7 @@ import {
   createCookieRule,
   createHeaderRule,
   createProfile,
+  createQueryParamRule,
   createRedirectRule,
   createSetCookieRule,
   createUrlFilter,
@@ -46,6 +47,11 @@ export function createDemoState(): AppState {
         to: 'http://localhost:5173/$1',
         regex: true,
       }),
+    ],
+    queryParams: [
+      createQueryParamRule({ name: 'debug', value: '1' }),
+      createQueryParamRule({ name: 'lang', value: 'en', onlyIfPresent: true }),
+      createQueryParamRule({ name: 'utm_source', operation: 'remove' }),
     ],
     urlFilters: [
       createUrlFilter('include', { pattern: '*://localhost:3000/*' }),
