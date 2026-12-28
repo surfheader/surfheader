@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/surfheader/surfheader/compare/v0.5.0...v0.6.0) (2026-12-28)
+
+
+### Features
+
+* Add, replace, or remove URL query parameters ([#79](https://github.com/surfheader/surfheader/issues/79)) ([f9e4ff0](https://github.com/surfheader/surfheader/commit/f9e4ff02ab96ed8b82076af75579f6ae914497c5))
+
 ## [0.5.0](https://github.com/surfheader/surfheader/compare/v0.4.0...v0.5.0) (2026-12-25)
 
 
